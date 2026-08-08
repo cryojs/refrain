@@ -1,9 +1,10 @@
 "use client"
 
-import Timer from "@/components/timer"
-import {Button} from "@/components/ui/button"
 import {useTimer} from "@/lib/timer/timer-context"
 import {PHASE_LABELS, phaseSeconds} from "@/lib/timer/types"
+import Timer from "@/components/timer"
+import {Button} from "@/components/ui/button"
+import {Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue} from "@/components/ui/select"
 
 export default function Home() {
     const {
@@ -21,35 +22,45 @@ export default function Home() {
     } = useTimer()
 
     const totalSeconds = activePlan ? phaseSeconds(activePlan, phase) : 0
+    const appClassName = "flex flex-col h-dvh justify-center items-center mx-6 my-2 gap-6"
+
+    if (plans.length === 0) return (
+        <div className={appClassName}>
+            <p className="text-muted-foreground">
+                Create a plan in Settings to get started.
+            </p>
+        </div>
+    )
 
     return (
-        <div className={"flex flex-col h-dvh justify-center items-center mx-6 my-2 gap-6"}>
-            <select
-                className="rounded-md border border-border bg-background px-3 py-2 text-sm"
-                value={activePlanId ?? ""}
-                onChange={(e) => selectPlan(e.target.value)}
+        <div className={appClassName}>
+            <Select
+                items={plans.map((plan) => ({ label: plan.name, value: plan.id }))}
+                value={activePlanId}
+                onValueChange={(planId: string | null) => {
+                    if (planId) selectPlan(planId)
+                }}
             >
-                <option value="" disabled>
-                    Select a plan
-                </option>
-                {plans.map((p) => (
-                    <option key={p.id} value={p.id}>
-                        {p.name}
-                    </option>
-                ))}
-            </select>
+                <SelectTrigger className="w-full max-w-48">
+                    <SelectValue placeholder="Select a plan" />
+                </SelectTrigger>
+                <SelectContent>
+                    <SelectGroup>
+                        <SelectLabel>Timer Plans</SelectLabel>
+                        {plans.map((plan) => (
+                            <SelectItem key={plan.id} value={plan.id}>
+                                {plan.name}
+                            </SelectItem>
+                        ))}
+                    </SelectGroup>
+                </SelectContent>
+            </Select>
 
-            {activePlan ? (
-                <Timer
-                    secondsLeft={secondsLeft}
-                    totalSeconds={totalSeconds}
-                    label={PHASE_LABELS[phase]}
-                />
-            ) : (
-                <p className="text-muted-foreground">
-                    Create a plan in Settings to get started.
-                </p>
-            )}
+            <Timer
+                secondsLeft={secondsLeft}
+                totalSeconds={totalSeconds}
+                label={PHASE_LABELS[phase]}
+            />
 
             <div className="flex gap-2">
                 {isRunning ? (

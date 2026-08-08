@@ -15,11 +15,11 @@ type PlanSettingsProps = {
 }
 
 export function PlanSettings({inputClass, form, setForm, save, editingId, cancel}: PlanSettingsProps) {
-    const labelClass: string = "flex flex-col gap-1 text-sm"
+    const labelClassName: string = "flex flex-col gap-1 text-sm"
 
     return (
         <Card className="gap-3 px-6">
-            <label className={labelClass}>
+            <label className={labelClassName}>
                 Plan name
                 <input
                     className={inputClass}
@@ -27,7 +27,7 @@ export function PlanSettings({inputClass, form, setForm, save, editingId, cancel
                     onChange={(e) => setForm({...form, name: e.target.value})}
                 />
             </label>
-            <label className={labelClass}>
+            <label className={labelClassName}>
                 Study period (minutes)
                 <input
                     type="number"
@@ -37,7 +37,7 @@ export function PlanSettings({inputClass, form, setForm, save, editingId, cancel
                     onChange={(e) => setForm({...form, studyMinutes: Number(e.target.value)})}
                 />
             </label>
-            <label className={labelClass}>
+            <label className={labelClassName}>
                 Short break (minutes)
                 <input
                     type="number"
@@ -47,7 +47,7 @@ export function PlanSettings({inputClass, form, setForm, save, editingId, cancel
                     onChange={(e) => setForm({...form, shortBreakMinutes: Number(e.target.value)})}
                 />
             </label>
-            <label className={labelClass}>
+            <label className={labelClassName}>
                 Long break (minutes)
                 <input
                     type="number"
@@ -57,7 +57,7 @@ export function PlanSettings({inputClass, form, setForm, save, editingId, cancel
                     onChange={(e) => setForm({...form, longBreakMinutes: Number(e.target.value)})}
                 />
             </label>
-            <label className={labelClass}>
+            <label className={labelClassName}>
                 Short breaks until next break is long
                 <input
                     type="number"
