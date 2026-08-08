@@ -1,7 +1,7 @@
 "use client"
 
-import {useTimer} from "@/lib/timer/timer-context"
-import {PHASE_LABELS, phaseSeconds} from "@/lib/timer/types"
+import {useTimer} from "@/context/timer/timer-context"
+import {PHASE_LABELS, phaseSeconds} from "@/context/timer/types"
 import Timer from "@/components/timer"
 import {Button} from "@/components/ui/button"
 import {Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue} from "@/components/ui/select"
@@ -62,6 +62,7 @@ export default function Home() {
                 secondsLeft={secondsLeft}
                 totalSeconds={totalSeconds}
                 label={PHASE_LABELS[phase]}
+                isRunning={isRunning}
             />
 
             <div className="flex gap-2">

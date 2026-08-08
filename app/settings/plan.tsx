@@ -1,4 +1,4 @@
-import {TimerPlan} from "@/lib/timer/types"
+import {TimerPlan} from "@/context/timer/types"
 
 import {Card} from "@/components/ui/card";
 import {Button} from "@/components/ui/button";

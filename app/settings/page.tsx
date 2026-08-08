@@ -2,8 +2,8 @@
 
 import {useState} from "react"
 import {Button} from "@/components/ui/button"
-import {useTimer} from "@/lib/timer/timer-context"
-import {DEFAULT_PLAN, TimerPlan} from "@/lib/timer/types"
+import {useTimer} from "@/context/timer/timer-context"
+import {DEFAULT_PLAN, TimerPlan} from "@/context/timer/types"
 
 import {PlanSettings} from "./plan-settings"
 import {Plan} from './plan'

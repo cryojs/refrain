@@ -1,6 +1,6 @@
 import {Card} from "@/components/ui/card"
 import {Button} from "@/components/ui/button"
-import {TimerPlan} from "@/lib/timer/types"
+import {TimerPlan} from "@/context/timer/types"
 import {Dispatch, SetStateAction} from "react";
 
 type PlanForm = Omit<TimerPlan, "id">
