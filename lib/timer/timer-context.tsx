@@ -1,0 +1,254 @@
+"use client"
+
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useMemo,
+  useReducer,
+  useRef,
+} from "react"
+import { DEFAULT_PLAN, phaseSeconds, TimerPhase, TimerPlan } from "./types"
+
+const STORAGE_KEY = "refrain-timer-state"
+
+interface TimerState {
+  plans: TimerPlan[]
+  activePlanId: string | null
+  phase: TimerPhase
+  secondsLeft: number
+  isRunning: boolean
+  completedShortBreaks: number
+  cycleCount: number
+}
+
+function makeId() {
+  return typeof crypto !== "undefined" && crypto.randomUUID
+    ? crypto.randomUUID()
+    : Math.random().toString(36).slice(2)
+}
+
+function initialState(): TimerState {
+  const id = makeId()
+  const plan: TimerPlan = { id, ...DEFAULT_PLAN }
+  return {
+    plans: [plan],
+    activePlanId: id,
+    phase: "study",
+    secondsLeft: phaseSeconds(plan, "study"),
+    isRunning: false,
+    completedShortBreaks: 0,
+    cycleCount: 0,
+  }
+}
+
+type Action =
+  | { type: "ADD_PLAN"; plan: Omit<TimerPlan, "id"> }
+  | { type: "UPDATE_PLAN"; id: string; plan: Omit<TimerPlan, "id"> }
+  | { type: "DELETE_PLAN"; id: string }
+  | { type: "SELECT_PLAN"; id: string }
+  | { type: "START" }
+  | { type: "PAUSE" }
+  | { type: "RESET" }
+  | { type: "HARD_RESET" }
+  | { type: "TICK" }
+  | { type: "HYDRATE"; state: TimerState }
+
+function activePlanOf(state: TimerState): TimerPlan | null {
+  return state.plans.find((p) => p.id === state.activePlanId) ?? null
+}
+
+function reducer(state: TimerState, action: Action): TimerState {
+  switch (action.type) {
+    case "HYDRATE":
+      return action.state
+
+    case "ADD_PLAN": {
+      const id = makeId()
+      const plans = [...state.plans, { id, ...action.plan }]
+      if (!state.activePlanId) {
+        return {
+          ...state,
+          plans,
+          activePlanId: id,
+          phase: "study",
+          secondsLeft: phaseSeconds({ id, ...action.plan }, "study"),
+        }
+      }
+      return { ...state, plans }
+    }
+
+    case "UPDATE_PLAN": {
+      const plans = state.plans.map((p) =>
+        p.id === action.id ? { id: action.id, ...action.plan } : p
+      )
+      if (state.activePlanId === action.id && !state.isRunning) {
+        const updated = plans.find((p) => p.id === action.id)!
+        return { ...state, plans, secondsLeft: phaseSeconds(updated, state.phase) }
+      }
+      return { ...state, plans }
+    }
+
+    case "DELETE_PLAN": {
+      const plans = state.plans.filter((p) => p.id !== action.id)
+      if (state.activePlanId !== action.id) return { ...state, plans }
+      const next = plans[0] ?? null
+      return {
+        ...state,
+        plans,
+        activePlanId: next?.id ?? null,
+        phase: "study",
+        secondsLeft: next ? phaseSeconds(next, "study") : 0,
+        isRunning: false,
+        completedShortBreaks: 0,
+        cycleCount: 0,
+      }
+    }
+
+    case "SELECT_PLAN": {
+      const plan = state.plans.find((p) => p.id === action.id)
+      if (!plan) return state
+      return {
+        ...state,
+        activePlanId: action.id,
+        phase: "study",
+        secondsLeft: phaseSeconds(plan, "study"),
+        isRunning: false,
+        completedShortBreaks: 0,
+        cycleCount: 0,
+      }
+    }
+
+    case "START":
+      return state.activePlanId ? { ...state, isRunning: true } : state
+
+    case "PAUSE":
+      return { ...state, isRunning: false }
+
+    case "RESET": {
+      const plan = activePlanOf(state)
+      if (!plan) return state
+      return { ...state, isRunning: false, secondsLeft: phaseSeconds(plan, state.phase) }
+    }
+
+    case "HARD_RESET": {
+      const plan = activePlanOf(state)
+      if (!plan) return state
+      return {
+        ...state,
+        isRunning: false,
+        phase: "study",
+        secondsLeft: phaseSeconds(plan, "study"),
+        completedShortBreaks: 0,
+        cycleCount: 0,
+      }
+    }
+
+    case "TICK": {
+      if (state.secondsLeft > 1) {
+        return { ...state, secondsLeft: state.secondsLeft - 1 }
+      }
+      const plan = activePlanOf(state)
+      if (!plan) return { ...state, isRunning: false }
+
+      if (state.phase === "study") {
+        const willBeLong = state.completedShortBreaks + 1 >= plan.shortBreaksUntilLong
+        const nextPhase: TimerPhase = willBeLong ? "long-break" : "short-break"
+        return {
+          ...state,
+          phase: nextPhase,
+          secondsLeft: phaseSeconds(plan, nextPhase),
+          cycleCount: state.cycleCount + 1,
+        }
+      }
+      if (state.phase === "short-break") {
+        return {
+          ...state,
+          phase: "study",
+          secondsLeft: phaseSeconds(plan, "study"),
+          completedShortBreaks: state.completedShortBreaks + 1,
+        }
+      }
+      return {
+        ...state,
+        phase: "study",
+        secondsLeft: phaseSeconds(plan, "study"),
+        completedShortBreaks: 0,
+      }
+    }
+
+    default:
+      return state
+  }
+}
+
+interface TimerContextValue extends TimerState {
+  activePlan: TimerPlan | null
+  addPlan: (plan: Omit<TimerPlan, "id">) => void
+  updatePlan: (id: string, plan: Omit<TimerPlan, "id">) => void
+  deletePlan: (id: string) => void
+  selectPlan: (id: string) => void
+  start: () => void
+  pause: () => void
+  reset: () => void
+  hardReset: () => void
+}
+
+const TimerContext = createContext<TimerContextValue | null>(null)
+
+export function TimerProvider({ children }: { children: React.ReactNode }) {
+  const [state, dispatch] = useReducer(reducer, undefined, initialState)
+  const hydrated = useRef(false)
+
+  useEffect(() => {
+    if (hydrated.current) return
+    hydrated.current = true
+    try {
+      const raw = window.localStorage.getItem(STORAGE_KEY)
+      if (raw) {
+        const saved = JSON.parse(raw) as TimerState
+        dispatch({ type: "HYDRATE", state: { ...saved, isRunning: false } })
+      }
+    } catch {
+      // ignore corrupt storage
+    }
+  }, [])
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state))
+    } catch {
+      // ignore quota errors
+    }
+  }, [state])
+
+  useEffect(() => {
+    if (!state.isRunning) return
+    const id = setInterval(() => dispatch({ type: "TICK" }), 1000)
+    return () => clearInterval(id)
+  }, [state.isRunning])
+
+  const value = useMemo<TimerContextValue>(
+    () => ({
+      ...state,
+      activePlan: activePlanOf(state),
+      addPlan: (plan) => dispatch({ type: "ADD_PLAN", plan }),
+      updatePlan: (id, plan) => dispatch({ type: "UPDATE_PLAN", id, plan }),
+      deletePlan: (id) => dispatch({ type: "DELETE_PLAN", id }),
+      selectPlan: (id) => dispatch({ type: "SELECT_PLAN", id }),
+      start: () => dispatch({ type: "START" }),
+      pause: () => dispatch({ type: "PAUSE" }),
+      reset: () => dispatch({ type: "RESET" }),
+      hardReset: () => dispatch({ type: "HARD_RESET" }),
+    }),
+    [state]
+  )
+
+  return <TimerContext.Provider value={value}>{children}</TimerContext.Provider>
+}
+
+export function useTimer() {
+  const ctx = useContext(TimerContext)
+  if (!ctx) throw new Error("useTimer must be used within a TimerProvider")
+  return ctx
+}

@@ -1,6 +1,5 @@
 "use client"
 
-import { useEffect, useState, useCallback } from "react"
 import {
     Label,
     PolarAngleAxis,
@@ -14,8 +13,6 @@ import {
     ChartContainer,
     type ChartConfig,
 } from "@/components/ui/chart"
-
-import { Button } from "@/components/ui/button"
 
 const chartConfig = {
     secondsLeft: {
@@ -33,35 +30,19 @@ const timer = {
     outerRadius: 200,
 };
 
-// TEMP - time to count down
-const TOTAL_SECONDS = 20
-
 function formatTime(totalSeconds: number) {
     const m = Math.floor(totalSeconds / 60)
     const s = totalSeconds % 60
     return `${m}:${s.toString().padStart(2, "0")}`
 }
 
-export default function Timer() {
-    const [secondsLeft, setSecondsLeft] = useState(TOTAL_SECONDS)
-    const [isRunning, setIsRunning] = useState(true)
+interface TimerProps {
+    secondsLeft: number
+    totalSeconds: number
+    label: string
+}
 
-    useEffect(() => {
-        if (!isRunning) return
-        if (secondsLeft <= 0) return
-
-        const id = setInterval(() => {
-            setSecondsLeft((prev) => (prev > 0 ? prev - 1 : 0))
-        }, 1000)
-
-        return () => clearInterval(id)
-    }, [isRunning, secondsLeft])
-
-    const reset = useCallback(() => {
-        setSecondsLeft(TOTAL_SECONDS)
-        setIsRunning(true)
-    }, [])
-
+export default function Timer({ secondsLeft, totalSeconds, label }: TimerProps) {
     const chartData = [
         {
             browser: "safari",
@@ -85,7 +66,7 @@ export default function Timer() {
                 >
                     <PolarAngleAxis
                         type="number"
-                        domain={[0, TOTAL_SECONDS]}
+                        domain={[0, totalSeconds]}
                         dataKey="secondsLeft"
                         tick={false}
                         axisLine={false}
@@ -129,7 +110,7 @@ export default function Timer() {
                                                 y={(viewBox.cy || 0) + 24}
                                                 className="fill-muted-foreground"
                                             >
-                                                Seconds Left
+                                                {label}
                                             </tspan>
                                         </text>
                                     )
@@ -139,21 +120,6 @@ export default function Timer() {
                     </PolarRadiusAxis>
                 </RadialBarChart>
             </ChartContainer>
-
-            <div className="flex justify-center gap-2 mt-4">
-                <Button
-                    onClick={() => setIsRunning((r) => !r)}
-                    className="px-4 py-2 rounded-md bg-primary text-primary-foreground"
-                >
-                    {isRunning ? "Pause" : "Resume"}
-                </Button>
-                <Button
-                    onClick={reset}
-                    className="px-4 py-2 rounded-md border"
-                >
-                    Reset
-                </Button>
-            </div>
         </div>
     )
 }

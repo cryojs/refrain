@@ -3,6 +3,7 @@ import { Geist, Geist_Mono, Inter } from "next/font/google";
 import "./globals.css";
 import { cn } from "@/lib/utils";
 import Navbar from "@/components/navbar";
+import { TimerProvider } from "@/lib/timer/timer-context";
 
 const inter = Inter({subsets:['latin'],variable:'--font-sans'});
 
@@ -32,10 +33,12 @@ export default function RootLayout({
       className={cn("h-full", "antialiased", geistSans.variable, geistMono.variable, "font-sans", inter.variable, "dark")}
     >
       <body className="min-h-full flex flex-col h-full bg-background" suppressHydrationWarning>
-        <div className={"mx-8 my-4"}>
-          <Navbar/>
-        </div>
-        {children}
+        <TimerProvider>
+          <div className={"mx-8 my-4"}>
+            <Navbar/>
+          </div>
+          {children}
+        </TimerProvider>
       </body>
     </html>
   );
