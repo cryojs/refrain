@@ -14,11 +14,13 @@ export default function Home() {
         phase,
         secondsLeft,
         isRunning,
+        phaseJustEnded,
         selectPlan,
         start,
         pause,
         reset,
         hardReset,
+        skip,
     } = useTimer()
 
     const totalSeconds = activePlan ? phaseSeconds(activePlan, phase) : 0
@@ -70,6 +72,9 @@ export default function Home() {
                         Start
                     </Button>
                 )}
+                <Button variant="outline" onClick={skip} disabled={!activePlan}>
+                    Skip
+                </Button>
                 <Button variant="outline" onClick={reset} disabled={!activePlan}>
                     Reset
                 </Button>

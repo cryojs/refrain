@@ -1,13 +1,6 @@
 "use client"
 
-import {
-    createContext,
-    useContext,
-    useEffect,
-    useMemo,
-    useReducer,
-    useRef,
-} from "react"
+import {createContext, useContext, useEffect, useMemo, useReducer, useRef} from "react"
 import {DEFAULT_PLAN, phaseSeconds, TimerPhase, TimerPlan} from "./types"
 
 const STORAGE_KEY = "refrain-timer-state"
@@ -20,6 +13,7 @@ interface TimerState {
     isRunning: boolean
     completedShortBreaks: number
     cycleCount: number
+    phaseJustEnded: boolean
 }
 
 function makeId() {
@@ -39,6 +33,37 @@ function initialState(): TimerState {
         isRunning: false,
         completedShortBreaks: 0,
         cycleCount: 0,
+        phaseJustEnded: false,
+    }
+}
+
+function advancePhase(
+    state: TimerState,
+    plan: TimerPlan
+): Pick<TimerState, "phase" | "secondsLeft" | "completedShortBreaks" | "cycleCount"> {
+    if (state.phase === "study") {
+        const willBeLong = state.completedShortBreaks + 1 >= plan.shortBreaksUntilLong
+        const nextPhase: TimerPhase = willBeLong ? "long-break" : "short-break"
+        return {
+            phase: nextPhase,
+            secondsLeft: phaseSeconds(plan, nextPhase),
+            completedShortBreaks: state.completedShortBreaks,
+            cycleCount: state.cycleCount + 1,
+        }
+    }
+    if (state.phase === "short-break") {
+        return {
+            phase: "study",
+            secondsLeft: phaseSeconds(plan, "study"),
+            completedShortBreaks: state.completedShortBreaks + 1,
+            cycleCount: state.cycleCount,
+        }
+    }
+    return {
+        phase: "study",
+        secondsLeft: phaseSeconds(plan, "study"),
+        completedShortBreaks: 0,
+        cycleCount: state.cycleCount,
     }
 }
 
@@ -51,6 +76,7 @@ type Action =
     | { type: "PAUSE" }
     | { type: "RESET" }
     | { type: "HARD_RESET" }
+    | { type: "SKIP" }
     | { type: "TICK" }
     | { type: "HYDRATE"; state: TimerState }
 
@@ -116,11 +142,12 @@ function reducer(state: TimerState, action: Action): TimerState {
                 isRunning: false,
                 completedShortBreaks: 0,
                 cycleCount: 0,
+                phaseJustEnded: false,
             }
         }
 
         case "START":
-            return state.activePlanId ? {...state, isRunning: true} : state
+            return state.activePlanId ? {...state, isRunning: true, phaseJustEnded: false} : state
 
         case "PAUSE":
             return {...state, isRunning: false}
@@ -141,6 +168,7 @@ function reducer(state: TimerState, action: Action): TimerState {
                 secondsLeft: phaseSeconds(plan, "study"),
                 completedShortBreaks: 0,
                 cycleCount: 0,
+                phaseJustEnded: false,
             }
         }
 
@@ -150,30 +178,22 @@ function reducer(state: TimerState, action: Action): TimerState {
             }
             const plan = activePlanOf(state)
             if (!plan) return {...state, isRunning: false}
-
-            if (state.phase === "study") {
-                const willBeLong = state.completedShortBreaks + 1 >= plan.shortBreaksUntilLong
-                const nextPhase: TimerPhase = willBeLong ? "long-break" : "short-break"
-                return {
-                    ...state,
-                    phase: nextPhase,
-                    secondsLeft: phaseSeconds(plan, nextPhase),
-                    cycleCount: state.cycleCount + 1,
-                }
-            }
-            if (state.phase === "short-break") {
-                return {
-                    ...state,
-                    phase: "study",
-                    secondsLeft: phaseSeconds(plan, "study"),
-                    completedShortBreaks: state.completedShortBreaks + 1,
-                }
-            }
             return {
                 ...state,
-                phase: "study",
-                secondsLeft: phaseSeconds(plan, "study"),
-                completedShortBreaks: 0,
+                ...advancePhase(state, plan),
+                isRunning: false,
+                phaseJustEnded: true,
+            }
+        }
+
+        case "SKIP": {
+            const plan = activePlanOf(state)
+            if (!plan) return state
+            return {
+                ...state,
+                ...advancePhase(state, plan),
+                isRunning: false,
+                phaseJustEnded: true,
             }
         }
 
@@ -192,6 +212,7 @@ interface TimerContextValue extends TimerState {
     pause: () => void
     reset: () => void
     hardReset: () => void
+    skip: () => void
 }
 
 const TimerContext = createContext<TimerContextValue | null>(null)
@@ -207,7 +228,10 @@ export function TimerProvider({children}: { children: React.ReactNode }) {
             const raw = window.localStorage.getItem(STORAGE_KEY)
             if (raw) {
                 const saved = JSON.parse(raw) as TimerState
-                dispatch({type: "HYDRATE", state: {...saved, isRunning: false}})
+                dispatch({
+                    type: "HYDRATE",
+                    state: {...saved, isRunning: false, phaseJustEnded: saved.phaseJustEnded ?? false},
+                })
             }
         } catch {
             // ignore corrupt storage
@@ -240,6 +264,7 @@ export function TimerProvider({children}: { children: React.ReactNode }) {
             pause: () => dispatch({type: "PAUSE"}),
             reset: () => dispatch({type: "RESET"}),
             hardReset: () => dispatch({type: "HARD_RESET"}),
+            skip: () => dispatch({type: "SKIP"}),
         }),
         [state]
     )
