@@ -25,19 +25,19 @@ export default function Navbar() {
                 </NavigationMenuItem>
 
                 <NavigationMenuItem>
-                    <NavigationMenuLink className={navigationMenuTriggerStyle()} render={<Link href="/"> <HomeIcon/>Home </Link>}/>
+                    <NavigationMenuLink className={navigationMenuTriggerStyle()} render={<Link href="/"> <HomeIcon/>Tasks</Link>}/>
                 </NavigationMenuItem>
 
                 <NavigationMenuItem>
-                    <NavigationMenuLink className={navigationMenuTriggerStyle()} render={<Link href="/music"> <MusicIcon/>Music </Link>}/>
+                    <NavigationMenuLink className={navigationMenuTriggerStyle()} render={<Link href="/music"> <MusicIcon/>Music</Link>}/>
                 </NavigationMenuItem>
 
                 <NavigationMenuItem>
-                    <NavigationMenuLink className={navigationMenuTriggerStyle()} render={<Link href="/stats"> <StatsIcon/>Stats </Link>}/>
+                    <NavigationMenuLink className={navigationMenuTriggerStyle()} render={<Link href="/stats"> <StatsIcon/>Stats</Link>}/>
                 </NavigationMenuItem>
 
                 <NavigationMenuItem>
-                    <NavigationMenuLink className={navigationMenuTriggerStyle()} render={<Link href="/settings"> <SettingsIcon/>Settings </Link>}/>
+                    <NavigationMenuLink className={navigationMenuTriggerStyle()} render={<Link href="/settings"> <SettingsIcon/>Settings</Link>}/>
                 </NavigationMenuItem>
             </NavigationMenuList>
         </NavigationMenu>
