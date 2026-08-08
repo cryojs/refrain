@@ -10,10 +10,13 @@ interface TimerState {
     activePlanId: string | null
     phase: TimerPhase
     secondsLeft: number
+    phaseEndAt: number | null // ms
+    pausedRemainingMs: number | null
     isRunning: boolean
     completedShortBreaks: number
     cycleCount: number
     phaseJustEnded: boolean
+    lastEndedPhase: TimerPhase | null
 }
 
 function makeId() {
@@ -30,10 +33,13 @@ function initialState(): TimerState {
         activePlanId: id,
         phase: "study",
         secondsLeft: phaseSeconds(plan, "study"),
+        phaseEndAt: null,
+        pausedRemainingMs: null,
         isRunning: false,
         completedShortBreaks: 0,
         cycleCount: 0,
         phaseJustEnded: false,
+        lastEndedPhase: null,
     }
 }
 
@@ -125,6 +131,7 @@ function reducer(state: TimerState, action: Action): TimerState {
                 activePlanId: next?.id ?? null,
                 phase: "study",
                 secondsLeft: next ? phaseSeconds(next, "study") : 0,
+                phaseEndAt: null,
                 isRunning: false,
                 completedShortBreaks: 0,
                 cycleCount: 0,
@@ -139,6 +146,7 @@ function reducer(state: TimerState, action: Action): TimerState {
                 activePlanId: action.id,
                 phase: "study",
                 secondsLeft: phaseSeconds(plan, "study"),
+                phaseEndAt: null,
                 isRunning: false,
                 completedShortBreaks: 0,
                 cycleCount: 0,
@@ -146,16 +154,40 @@ function reducer(state: TimerState, action: Action): TimerState {
             }
         }
 
-        case "START":
-            return state.activePlanId ? {...state, isRunning: true, phaseJustEnded: false} : state
+        case "START": {
+            if (!state.activePlanId) return state
+            const remainingMs = state.pausedRemainingMs ?? state.secondsLeft * 1000
+            return {
+                ...state,
+                isRunning: true,
+                phaseJustEnded: false,
+                phaseEndAt: Date.now() + remainingMs,
+                pausedRemainingMs: null,
+            }
+        }
 
-        case "PAUSE":
-            return {...state, isRunning: false}
+        case "PAUSE": {
+            if (!state.isRunning || state.phaseEndAt === null) return {...state, isRunning: false}
+            const remainingMs = Math.max(0, state.phaseEndAt - Date.now())
+            return {
+                ...state,
+                isRunning: false,
+                secondsLeft: Math.floor(remainingMs / 1000),
+                pausedRemainingMs: remainingMs,
+                phaseEndAt: null,
+            }
+        }
 
         case "RESET": {
             const plan = activePlanOf(state)
             if (!plan) return state
-            return {...state, isRunning: false, secondsLeft: phaseSeconds(plan, state.phase)}
+            return {
+                ...state,
+                isRunning: false,
+                phaseEndAt: null,
+                pausedRemainingMs: null,
+                secondsLeft: phaseSeconds(plan, state.phase)
+            }
         }
 
         case "HARD_RESET": {
@@ -166,6 +198,7 @@ function reducer(state: TimerState, action: Action): TimerState {
                 isRunning: false,
                 phase: "study",
                 secondsLeft: phaseSeconds(plan, "study"),
+                phaseEndAt: null,
                 completedShortBreaks: 0,
                 cycleCount: 0,
                 phaseJustEnded: false,
@@ -173,16 +206,22 @@ function reducer(state: TimerState, action: Action): TimerState {
         }
 
         case "TICK": {
-            if (state.secondsLeft > 1) {
-                return {...state, secondsLeft: state.secondsLeft - 1}
+            if (state.phaseEndAt === null) return state
+            const remainingMs = state.phaseEndAt - Date.now()
+
+            if (remainingMs > 0) {
+                return {...state, secondsLeft: Math.floor(remainingMs / 1000)}
             }
+
             const plan = activePlanOf(state)
-            if (!plan) return {...state, isRunning: false}
+            if (!plan) return {...state, isRunning: false, phaseEndAt: null}
             return {
                 ...state,
                 ...advancePhase(state, plan),
                 isRunning: false,
+                phaseEndAt: null,
                 phaseJustEnded: true,
+                lastEndedPhase: state.phase,
             }
         }
 
@@ -193,7 +232,10 @@ function reducer(state: TimerState, action: Action): TimerState {
                 ...state,
                 ...advancePhase(state, plan),
                 isRunning: false,
+                phaseEndAt: null,
+                pausedRemainingMs: null,
                 phaseJustEnded: true,
+                lastEndedPhase: state.phase,
             }
         }
 
@@ -248,7 +290,7 @@ export function TimerProvider({children}: { children: React.ReactNode }) {
 
     useEffect(() => {
         if (!state.isRunning) return
-        const id = setInterval(() => dispatch({type: "TICK"}), 1000)
+        const id = setInterval(() => dispatch({type: "TICK"}), 250)
         return () => clearInterval(id)
     }, [state.isRunning])
 

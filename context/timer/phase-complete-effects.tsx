@@ -1,0 +1,43 @@
+"use client"
+
+import {useEffect, useRef} from "react"
+import confetti from "canvas-confetti"
+import {useTimer} from "./timer-context"
+
+const WORK_DONE_SOUND = "/sounds/work-done.mp3"
+const BREAK_DONE_SOUND = "/sounds/break-done.mp3"
+
+// Hardcoded colors for confetti (didn't want to deal with conversion)
+const CONFETTI_COLORS = ["#005F5A", "#00A89F", "#8FE3DB"];
+
+function playSound(src: string) {
+    const audio = new Audio(src)
+    audio.play().catch(() => {
+        // ignore, assumed audio plays
+    })
+}
+
+export function PhaseCompleteEffects() {
+    const {phaseJustEnded, lastEndedPhase} = useTimer()
+    const prevJustEnded = useRef(false)
+
+    useEffect(() => {
+        if (phaseJustEnded && !prevJustEnded.current) {
+            if (lastEndedPhase === "study") {
+                playSound(WORK_DONE_SOUND)
+
+                confetti({
+                    particleCount: 100,
+                    spread: 120,
+                    origin: {y: 0.8},
+                    colors: CONFETTI_COLORS,
+                })
+            } else if (lastEndedPhase === "short-break" || lastEndedPhase === "long-break") {
+                playSound(BREAK_DONE_SOUND)
+            }
+        }
+        prevJustEnded.current = phaseJustEnded
+    }, [phaseJustEnded, lastEndedPhase])
+
+    return null
+}

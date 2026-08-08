@@ -5,6 +5,7 @@ import {PHASE_LABELS, phaseSeconds} from "@/context/timer/types"
 import Timer from "@/components/timer"
 import {Button} from "@/components/ui/button"
 import {Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue} from "@/components/ui/select"
+import {PhaseCompleteEffects} from "@/context/timer/phase-complete-effects"
 
 export default function Home() {
     const {
@@ -13,6 +14,8 @@ export default function Home() {
         activePlan,
         phase,
         secondsLeft,
+        phaseEndAt,
+        pausedRemainingMs,
         isRunning,
         phaseJustEnded,
         selectPlan,
@@ -24,7 +27,7 @@ export default function Home() {
     } = useTimer()
 
     const totalSeconds = activePlan ? phaseSeconds(activePlan, phase) : 0
-    const appClassName = "flex flex-col h-dvh justify-center items-center mx-6 my-2 gap-6"
+    const appClassName = "flex flex-col h-dvh justify-center items-center mx-6 my-2 gap-2"
 
     if (plans.length === 0) return (
         <div className={appClassName}>
@@ -63,6 +66,8 @@ export default function Home() {
                 totalSeconds={totalSeconds}
                 label={PHASE_LABELS[phase]}
                 isRunning={isRunning}
+                phaseEndAt={phaseEndAt}
+                pausedRemainingMs={pausedRemainingMs}
             />
 
             <div className="flex gap-2">
@@ -83,6 +88,8 @@ export default function Home() {
                     Hard Reset
                 </Button>
             </div>
+
+            <PhaseCompleteEffects />
         </div>
     );
 }

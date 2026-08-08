@@ -1,6 +1,6 @@
 "use client"
 
-import {useEffect, useRef, useState} from "react"
+import {useRef, useCallback, useSyncExternalStore} from "react"
 import {
     Label,
     PolarAngleAxis,
@@ -9,7 +9,6 @@ import {
     RadialBar,
     RadialBarChart,
 } from "recharts"
-
 import {
     ChartContainer,
     type ChartConfig,
@@ -25,7 +24,6 @@ const chartConfig = {
     },
 } satisfies ChartConfig
 
-// Timer Sizes
 const timer = {
     innerRadius: 150,
     outerRadius: 180,
@@ -42,7 +40,6 @@ function formatTime(totalSeconds: number) {
     return `${m}:${s.toString().padStart(2, "0")}`
 }
 
-// Same conversion recharts uses internally to place elements on the ring
 const RADIAN = Math.PI / 180
 
 function polarToCartesian(cx: number, cy: number, radius: number, angleDeg: number) {
@@ -52,59 +49,72 @@ function polarToCartesian(cx: number, cy: number, radius: number, angleDeg: numb
     }
 }
 
+function useNow(active: boolean) {
+    const timeRef = useRef<number | null>(null)
+
+    const getSnapshot = useCallback(() => timeRef.current, [])
+
+    const subscribe = useCallback((callback: () => void) => {
+        if (!active) return () => {
+        }
+        let frame: number
+        const loop = () => {
+            timeRef.current = Date.now()
+            callback()
+            frame = requestAnimationFrame(loop)
+        }
+        loop()
+        return () => cancelAnimationFrame(frame)
+    }, [active])
+
+    return useSyncExternalStore(subscribe, getSnapshot, getSnapshot)
+}
+
 interface TimerProps {
     secondsLeft: number
     totalSeconds: number
     label: string
     isRunning: boolean
+    phaseEndAt: number | null
+    pausedRemainingMs: number | null
 }
 
-export default function Timer({secondsLeft, totalSeconds, label, isRunning}: TimerProps) {
-    const [displaySeconds, setDisplaySeconds] = useState(secondsLeft)
-    const displayRef = useRef(secondsLeft)
-    const syncRef = useRef({value: secondsLeft, time: performance.now()})
+export default function Timer({secondsLeft, totalSeconds, label, isRunning, phaseEndAt, pausedRemainingMs}: TimerProps) {
+    const idleDisplaySeconds = pausedRemainingMs !== null ? pausedRemainingMs / 1000 : secondsLeft
 
-    function updateDisplay(value: number) {
-        displayRef.current = value
-        setDisplaySeconds(value)
-    }
+    const active = isRunning && phaseEndAt !== null
+    const now = useNow(active)
 
-    // Resync whenever the real tick advances
-    useEffect(() => {
-        syncRef.current = {value: secondsLeft, time: performance.now()}
-        updateDisplay(secondsLeft)
-    }, [secondsLeft])
-
-    // Interpolate between ticks while running
-    useEffect(() => {
-        if (!isRunning) return
-
-        // Resume from exactly where the frozen display value was, timestamped now
-        syncRef.current = {value: displayRef.current, time: performance.now()}
-
-        let frame: number
-        const step = () => {
-            const elapsed = (performance.now() - syncRef.current.time) / 1000
-            updateDisplay(Math.max(0, syncRef.current.value - elapsed))
-            frame = requestAnimationFrame(step)
-        }
-        frame = requestAnimationFrame(step)
-        return () => cancelAnimationFrame(frame)
-    }, [isRunning])
-
-    const chartData = [
-        {
-            browser: "safari",
-            secondsLeft: displaySeconds,
-            fill: "var(--color-safari)",
-        },
-    ]
+    const displaySeconds =
+        active && now !== null
+            ? Math.max(0, (phaseEndAt - now) / 1000)
+            : idleDisplaySeconds
 
     const fraction = totalSeconds > 0 ? displaySeconds / totalSeconds : 0
     const knobAngle = timer.startAngle + fraction * (timer.endAngle - timer.startAngle)
     const knobRadius = (timer.innerRadius + timer.outerRadius) / 2
 
-    const knobSize = barCornerRadius // radius of the knob itself (above variable for positioning)
+    const minAngleDeg = 3
+    const totalAngleSweep = Math.abs(timer.endAngle - timer.startAngle)
+    const minVisibleSeconds = totalSeconds * (minAngleDeg / totalAngleSweep)
+
+    const visibleSeconds = displaySeconds > 0
+        ? Math.max(displaySeconds, minVisibleSeconds)
+        : 0
+
+    const fadeStartSeconds = minVisibleSeconds * 20
+    const barOpacity = displaySeconds >= fadeStartSeconds ? 1 : Math.max(0, displaySeconds / fadeStartSeconds)
+    const barOpacityPercent = Math.round(barOpacity * 100)
+
+    const chartData = [
+        {
+            browser: "safari",
+            secondsLeft: visibleSeconds,
+            fill: `color-mix(in oklch, var(--color-safari) ${barOpacityPercent}%, transparent)`,
+        },
+    ]
+
+    const knobSize = barCornerRadius
     const knobStrokeWidth = 4
     const knobStyling = "fill-sidebar-primary-foreground stroke-primary"
 
@@ -112,7 +122,7 @@ export default function Timer({secondsLeft, totalSeconds, label, isRunning}: Tim
         <div className={"w-dvw"}>
             <ChartContainer
                 config={chartConfig}
-                className="mx-auto aspect-square max-h-[400px]"
+                className="mx-auto aspect-square max-h-100"
             >
                 <RadialBarChart
                     data={chartData}
