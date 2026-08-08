@@ -1,30 +1,30 @@
-import { TimerPlan } from "@/lib/timer/types"
+import {TimerPlan} from "@/lib/timer/types"
 
 import {Card} from "@/components/ui/card";
 import {Button} from "@/components/ui/button";
 
 type PlanProps = {
-    p: TimerPlan,
+    plan: TimerPlan,
     startEdit: (plan: TimerPlan) => void,
     deletePlan: (id: string) => void
 };
 
-export function Plan({p, startEdit, deletePlan}: PlanProps) {
+export function Plan({plan, startEdit, deletePlan}: PlanProps) {
     return (
         <Card size="sm" className="flex-row items-center justify-between px-6">
             <div>
-                <p className="font-medium">{p.name}</p>
+                <p className="font-medium">{plan.name}</p>
                 <p className="text-sm text-muted-foreground">
-                    {p.studyMinutes}m study · {p.shortBreakMinutes}m short break ·{" "}
-                    {p.longBreakMinutes}m long break · long break every{" "}
-                    {p.shortBreaksUntilLong} short breaks
+                    {plan.studyMinutes}m study · {plan.shortBreakMinutes}m short break ·{" "}
+                    {plan.longBreakMinutes}m long break · long break every{" "}
+                    {plan.shortBreaksUntilLong} short breaks
                 </p>
             </div>
             <div className="flex gap-2">
-                <Button size="sm" variant="outline" onClick={() => startEdit(p)}>
+                <Button size="sm" variant="outline" onClick={() => startEdit(plan)}>
                     Edit
                 </Button>
-                <Button size="sm" variant="destructive" onClick={() => deletePlan(p.id)}>
+                <Button size="sm" variant="destructive" onClick={() => deletePlan(plan.id)}>
                     Delete
                 </Button>
             </div>

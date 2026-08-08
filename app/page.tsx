@@ -1,9 +1,9 @@
 "use client"
 
 import Timer from "@/components/timer"
-import { Button } from "@/components/ui/button"
-import { useTimer } from "@/lib/timer/timer-context"
-import { PHASE_LABELS, phaseSeconds } from "@/lib/timer/types"
+import {Button} from "@/components/ui/button"
+import {useTimer} from "@/lib/timer/timer-context"
+import {PHASE_LABELS, phaseSeconds} from "@/lib/timer/types"
 
 export default function Home() {
     const {

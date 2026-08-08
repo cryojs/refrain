@@ -11,13 +11,13 @@ import {Plan} from './plan'
 type PlanForm = Omit<TimerPlan, "id">
 
 function emptyForm(): PlanForm {
-    return { ...DEFAULT_PLAN, name: "" }
+    return {...DEFAULT_PLAN, name: ""}
 }
 
 const inputClass = "rounded-md border border-border bg-background px-3 py-2 text-sm"
 
 export default function Settings() {
-    const { plans, addPlan, updatePlan, deletePlan } = useTimer()
+    const {plans, addPlan, updatePlan, deletePlan} = useTimer()
     const [editingId, setEditingId] = useState<string | null>(null)
     const [isCreating, setIsCreating] = useState(false)
     const [form, setForm] = useState<PlanForm>(emptyForm())
@@ -53,23 +53,45 @@ export default function Settings() {
         cancel()
     }
 
-    const isEditingOrCreating = editingId !== null || isCreating
-
     return (
         <div className="mx-auto flex w-full max-w-lg flex-col gap-6 px-6 py-6">
             <h1 className="text-2xl font-bold">Timer Plans</h1>
 
             <div className="flex flex-col gap-3">
-                {plans.map((p) => (
-                    <Plan key={p.id} p={p} startEdit={startEdit} deletePlan={deletePlan} />
+                {plans.map((plan) => (
+                    (!isCreating && editingId === plan.id) ? (
+                        <PlanSettings
+                            key={plan.id}
+                            inputClass={inputClass}
+                            form={form}
+                            setForm={setForm}
+                            save={save}
+                            editingId={editingId}
+                            cancel={cancel}
+                        />
+                    ) : (
+                        <Plan
+                            key={plan.id}
+                            plan={plan}
+                            startEdit={startEdit}
+                            deletePlan={deletePlan}
+                        />
+                    )
                 ))}
                 {plans.length === 0 && (
                     <p className="text-sm text-muted-foreground">No plans yet, create one below to get started.</p>
                 )}
             </div>
 
-            {isEditingOrCreating ? (
-                <PlanSettings inputClass={inputClass} form={form} setForm={setForm} save={save} editingId={editingId} cancel={cancel} />
+            {isCreating ? (
+                <PlanSettings
+                    inputClass={inputClass}
+                    form={form}
+                    setForm={setForm}
+                    save={save}
+                    editingId={editingId}
+                    cancel={cancel}
+                />
             ) : (
                 <Button variant="outline" onClick={startCreate}>
                     + New plan

@@ -1,6 +1,6 @@
 import {Card} from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { TimerPlan } from "@/lib/timer/types"
+import {Button} from "@/components/ui/button"
+import {TimerPlan} from "@/lib/timer/types"
 import {Dispatch, SetStateAction} from "react";
 
 type PlanForm = Omit<TimerPlan, "id">
@@ -14,9 +14,9 @@ type PlanSettingsProps = {
     cancel: () => void,
 }
 
-export function PlanSettings({inputClass, form, setForm, save, editingId, cancel} : PlanSettingsProps) {
+export function PlanSettings({inputClass, form, setForm, save, editingId, cancel}: PlanSettingsProps) {
     const labelClass: string = "flex flex-col gap-1 text-sm"
-    
+
     return (
         <Card className="gap-3 px-6">
             <label className={labelClass}>
@@ -24,7 +24,7 @@ export function PlanSettings({inputClass, form, setForm, save, editingId, cancel
                 <input
                     className={inputClass}
                     value={form.name}
-                    onChange={(e) => setForm({ ...form, name: e.target.value })}
+                    onChange={(e) => setForm({...form, name: e.target.value})}
                 />
             </label>
             <label className={labelClass}>
@@ -34,7 +34,7 @@ export function PlanSettings({inputClass, form, setForm, save, editingId, cancel
                     min={1}
                     className={inputClass}
                     value={form.studyMinutes}
-                    onChange={(e) => setForm({ ...form, studyMinutes: Number(e.target.value) })}
+                    onChange={(e) => setForm({...form, studyMinutes: Number(e.target.value)})}
                 />
             </label>
             <label className={labelClass}>
@@ -44,7 +44,7 @@ export function PlanSettings({inputClass, form, setForm, save, editingId, cancel
                     min={1}
                     className={inputClass}
                     value={form.shortBreakMinutes}
-                    onChange={(e) => setForm({ ...form, shortBreakMinutes: Number(e.target.value) })}
+                    onChange={(e) => setForm({...form, shortBreakMinutes: Number(e.target.value)})}
                 />
             </label>
             <label className={labelClass}>
@@ -54,7 +54,7 @@ export function PlanSettings({inputClass, form, setForm, save, editingId, cancel
                     min={1}
                     className={inputClass}
                     value={form.longBreakMinutes}
-                    onChange={(e) => setForm({ ...form, longBreakMinutes: Number(e.target.value) })}
+                    onChange={(e) => setForm({...form, longBreakMinutes: Number(e.target.value)})}
                 />
             </label>
             <label className={labelClass}>
@@ -65,7 +65,7 @@ export function PlanSettings({inputClass, form, setForm, save, editingId, cancel
                     className={inputClass}
                     value={form.shortBreaksUntilLong}
                     onChange={(e) =>
-                        setForm({ ...form, shortBreaksUntilLong: Number(e.target.value) })
+                        setForm({...form, shortBreaksUntilLong: Number(e.target.value)})
                     }
                 />
             </label>
