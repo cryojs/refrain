@@ -1,6 +1,6 @@
 "use client"
 
-import {createContext, useContext, useEffect, useMemo, useReducer, useRef} from "react"
+import React, {createContext, useContext, useEffect, useMemo, useReducer, useRef} from "react"
 import {DEFAULT_PLAN, phaseSeconds, TimerPhase, TimerPlan} from "./types"
 
 const STORAGE_KEY = "refrain-timer-state"
@@ -272,7 +272,11 @@ export function TimerProvider({children}: { children: React.ReactNode }) {
                 const saved = JSON.parse(raw) as TimerState
                 dispatch({
                     type: "HYDRATE",
-                    state: {...saved, isRunning: false, phaseJustEnded: saved.phaseJustEnded ?? false},
+                    state: {
+                        ...saved,
+                        isRunning: false,
+                        phaseJustEnded: false
+                    },
                 })
             }
         } catch {

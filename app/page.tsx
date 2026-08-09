@@ -25,7 +25,6 @@ export default function Home() {
         phaseEndAt,
         pausedRemainingMs,
         isRunning,
-        phaseJustEnded,
         selectPlan,
         start,
         pause,

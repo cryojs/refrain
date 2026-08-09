@@ -19,13 +19,19 @@ function playSound(src: string) {
 
 export function PhaseCompleteEffects() {
     const {phaseJustEnded, lastEndedPhase} = useTimer()
-    const prevJustEnded = useRef(false)
+    const prevJustEnded = useRef(phaseJustEnded)
+    const isFirstRun = useRef(true)
 
     useEffect(() => {
+        if (isFirstRun.current) {
+            isFirstRun.current = false
+            prevJustEnded.current = phaseJustEnded
+            return // never fire on page switch in
+        }
+
         if (phaseJustEnded && !prevJustEnded.current) {
             if (lastEndedPhase === "study") {
                 playSound(WORK_DONE_SOUND)
-
                 confetti({
                     particleCount: 100,
                     spread: 120,
