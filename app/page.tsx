@@ -6,6 +6,14 @@ import Timer from "@/components/timer"
 import {Button} from "@/components/ui/button"
 import {Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue} from "@/components/ui/select"
 import {PhaseCompleteEffects} from "@/context/timer/phase-complete-effects"
+import {ButtonGroup} from "@/components/ui/button-group";
+import {
+    Play as PlayIcon,
+    Pause as PauseIcon,
+    SkipForward as SkipIcon,
+    RotateCcw as ResetIcon,
+    TimerReset as HardResetIcon,
+} from "lucide-react";
 
 export default function Home() {
     const {
@@ -72,21 +80,31 @@ export default function Home() {
 
             <div className="flex gap-2">
                 {isRunning ? (
-                    <Button onClick={pause}>Pause</Button>
+                    <Button onClick={pause}>
+                        <PauseIcon />
+                        Pause
+                    </Button>
                 ) : (
                     <Button onClick={start} disabled={!activePlan}>
+                        <PlayIcon />
                         Start
                     </Button>
                 )}
-                <Button variant="outline" onClick={skip} disabled={!activePlan}>
-                    Skip
-                </Button>
-                <Button variant="outline" onClick={reset} disabled={!activePlan}>
-                    Reset
-                </Button>
-                <Button variant="destructive" onClick={hardReset} disabled={!activePlan}>
-                    Hard Reset
-                </Button>
+
+                <ButtonGroup>
+                    <Button variant="outline" onClick={skip} disabled={!activePlan}>
+                        <SkipIcon />
+                        Skip
+                    </Button>
+                    <Button variant="outline" onClick={reset} disabled={!activePlan}>
+                        <ResetIcon />
+                        Reset
+                    </Button>
+                    <Button variant="destructive" onClick={hardReset} disabled={!activePlan}>
+                        <HardResetIcon />
+                        Hard Reset
+                    </Button>
+                </ButtonGroup>
             </div>
 
             <PhaseCompleteEffects />
