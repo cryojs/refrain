@@ -35,8 +35,13 @@ const barThickness = timer.outerRadius - timer.innerRadius // 40
 const barCornerRadius = barThickness / 2
 
 function formatTime(totalSeconds: number) {
+    const h = Math.floor(totalSeconds / 60**2)
+    totalSeconds -= h * 60**2
+
     const m = Math.floor(totalSeconds / 60)
-    const s = Math.floor(totalSeconds % 60)
+    const s = Math.floor(totalSeconds - m * 60)
+
+    if (h) return `${h}:${m.toString().padStart(2, "0")}:${s.toString().padStart(2, "0")}`
     return `${m}:${s.toString().padStart(2, "0")}`
 }
 
