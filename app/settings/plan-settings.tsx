@@ -37,7 +37,7 @@ export function PlanSettings({form, setForm, save, editingId, cancel}: PlanSetti
                     />
                 </Field>
                 <Field>
-                    <FieldLabel># of short breaks</FieldLabel>
+                    <FieldLabel>Short breaks until long</FieldLabel>
                     <Input
                         type="number"
                         min={1}

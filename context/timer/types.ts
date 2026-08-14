@@ -1,11 +1,11 @@
 export interface TimerPlan {
   id: string
   name: string
-  /** Length of a study/focus period, in minutes */
+  /** Length of a study period (minutes) */
   studyMinutes: number
-  /** Length of a short break, in minutes */
+  /** Length of a short break (minutes) */
   shortBreakMinutes: number
-  /** Length of a long break, in minutes */
+  /** Length of a long break (minutes) */
   longBreakMinutes: number
   /** How many short breaks happen before the next break is a long break */
   shortBreaksUntilLong: number
@@ -17,7 +17,7 @@ export const DEFAULT_PLAN: Omit<TimerPlan, "id"> = {
   name: "Classic Pomodoro",
   studyMinutes: 25,
   shortBreakMinutes: 5,
-  longBreakMinutes: 15,
+  longBreakMinutes: 30,
   shortBreaksUntilLong: 4,
 }
 
