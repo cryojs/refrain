@@ -22,10 +22,10 @@ export function Plan({plan, startEdit, deletePlan}: PlanProps) {
             </div>
             <div className="flex flex-col gap-2">
                 <Button size="sm" variant="outline" onClick={() => startEdit(plan)}>
-                    <EditIcon />
+                    <EditIcon/>
                 </Button>
                 <Button size="sm" variant="destructive" onClick={() => deletePlan(plan.id)}>
-                    <DeleteIcon />
+                    <DeleteIcon/>
                 </Button>
             </div>
         </Card>

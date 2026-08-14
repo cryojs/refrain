@@ -1,20 +1,18 @@
 "use client"
 
-import {useState} from "react"
-import {Button} from "@/components/ui/button"
-import {useTimer} from "@/context/timer/timer-context"
-import {DEFAULT_PLAN, TimerPlan} from "@/context/timer/types"
-
-import {PlanSettings} from "./plan-settings"
-import {Plan} from './plan'
+import {useState} from "react";
+import {Button} from "@/components/ui/button";
+import {useTimer} from "@/context/timer/timer-context";
+import {DEFAULT_PLAN, TimerPlan} from "@/context/timer/types";
+import {PlanSettings} from "./plan-settings";
+import {Plan} from './plan';
+import {Plus as PlusIcon} from "lucide-react";
 
 type PlanForm = Omit<TimerPlan, "id">
 
 function emptyForm(): PlanForm {
     return {...DEFAULT_PLAN, name: ""}
 }
-
-const inputClass = "rounded-md border border-border bg-background px-3 py-2 text-sm"
 
 export default function Settings() {
     const {plans, addPlan, updatePlan, deletePlan} = useTimer()
@@ -62,7 +60,6 @@ export default function Settings() {
                     (!isCreating && editingId === plan.id) ? (
                         <PlanSettings
                             key={plan.id}
-                            inputClass={inputClass}
                             form={form}
                             setForm={setForm}
                             save={save}
@@ -85,7 +82,6 @@ export default function Settings() {
 
             {isCreating ? (
                 <PlanSettings
-                    inputClass={inputClass}
                     form={form}
                     setForm={setForm}
                     save={save}
@@ -94,7 +90,7 @@ export default function Settings() {
                 />
             ) : (
                 <Button variant="outline" onClick={startCreate}>
-                    + New plan
+                    <PlusIcon /> New plan
                 </Button>
             )}
         </div>
