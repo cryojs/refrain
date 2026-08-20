@@ -29,7 +29,7 @@ export function PlanSettings({form, setForm, save, editingId, cancel}: PlanSetti
         <Card className="flex items-center">
             <FieldGroup className="grid px-6 grid-cols-2 gap-6">
                 <Field className="col-span-2">
-                    <FieldLabel>Plan name</FieldLabel>
+                    <FieldLabel> {editingId ? "Plan name" : "New plan name"} </FieldLabel>
                     <Input
                         value={form.name}
                         onChange={(e) => setForm({...form, name: e.target.value})}

@@ -2,6 +2,7 @@
 
 import React, {createContext, useContext, useEffect, useMemo, useReducer, useRef} from "react"
 import {DEFAULT_PLAN, phaseSeconds, TimerPhase, TimerPlan} from "./types"
+import { arrayMove } from "@dnd-kit/sortable"
 
 const STORAGE_KEY = "refrain-timer-state"
 
@@ -77,6 +78,7 @@ type Action =
     | { type: "ADD_PLAN"; plan: Omit<TimerPlan, "id"> }
     | { type: "UPDATE_PLAN"; id: string; plan: Omit<TimerPlan, "id"> }
     | { type: "DELETE_PLAN"; id: string }
+    | { type: "REORDER_PLANS"; fromIndex: number; toIndex: number }
     | { type: "SELECT_PLAN"; id: string }
     | { type: "START" }
     | { type: "PAUSE" }
@@ -136,6 +138,11 @@ function reducer(state: TimerState, action: Action): TimerState {
                 completedShortBreaks: 0,
                 cycleCount: 0,
             }
+        }
+
+        case "REORDER_PLANS": {
+            const plans = arrayMove(state.plans, action.fromIndex, action.toIndex)
+            return {...state, plans}
         }
 
         case "SELECT_PLAN": {
@@ -249,6 +256,7 @@ interface TimerContextValue extends TimerState {
     addPlan: (plan: Omit<TimerPlan, "id">) => void
     updatePlan: (id: string, plan: Omit<TimerPlan, "id">) => void
     deletePlan: (id: string) => void
+    reorderPlans: (fromIndex: number, toIndex: number) => void
     selectPlan: (id: string) => void
     start: () => void
     pause: () => void
@@ -305,6 +313,7 @@ export function TimerProvider({children}: { children: React.ReactNode }) {
             addPlan: (plan) => dispatch({type: "ADD_PLAN", plan}),
             updatePlan: (id, plan) => dispatch({type: "UPDATE_PLAN", id, plan}),
             deletePlan: (id) => dispatch({type: "DELETE_PLAN", id}),
+            reorderPlans: (fromIndex, toIndex) => dispatch({type: "REORDER_PLANS", fromIndex, toIndex}),
             selectPlan: (id) => dispatch({type: "SELECT_PLAN", id}),
             start: () => dispatch({type: "START"}),
             pause: () => dispatch({type: "PAUSE"}),
