@@ -7,9 +7,11 @@ import {
 import {Switch} from "@/components/ui/switch"
 import {useTheme} from "next-themes"
 import React from "react";
+import {useTimer} from "@/context/timer/timer-context";
 
 export function AppearanceSettings() {
     const {resolvedTheme, setTheme} = useTheme()
+    const {iconsOnly, setIconsOnly} = useTimer()
 
     return (
         <>
@@ -40,6 +42,10 @@ export function AppearanceSettings() {
                 </FieldContent>
                 <Switch
                     id="switch-icon-only"
+                    checked={iconsOnly}
+                    onCheckedChange={(checked: boolean) => {
+                        setIconsOnly(checked)
+                    }}
                 />
             </Field>
         </>

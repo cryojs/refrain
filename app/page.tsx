@@ -32,9 +32,9 @@ export default function Home() {
         hardReset,
         skip,
     } = useTimer()
-
     const totalSeconds = activePlan ? phaseSeconds(activePlan, phase) : 0
     const appClassName = "flex flex-col h-dvh justify-center items-center mx-6 my-2 gap-2"
+    const {iconsOnly} = useTimer()
 
     if (plans.length === 0) return (
         <div className={appClassName}>
@@ -81,27 +81,27 @@ export default function Home() {
                 {isRunning ? (
                     <Button onClick={pause}>
                         <PauseIcon />
-                        Pause
+                        {!iconsOnly && "Pause"}
                     </Button>
                 ) : (
                     <Button onClick={start} disabled={!activePlan}>
                         <PlayIcon />
-                        Start
+                        {!iconsOnly && "Start"}
                     </Button>
                 )}
 
                 <ButtonGroup>
                     <Button variant="outline" onClick={skip} disabled={!activePlan}>
                         <SkipIcon />
-                        Skip
+                        {!iconsOnly && "Skip"}
                     </Button>
                     <Button variant="outline" onClick={reset} disabled={!activePlan}>
                         <ResetIcon />
-                        Reset
+                        {!iconsOnly && "Reset"}
                     </Button>
                     <Button variant="destructive" onClick={hardReset} disabled={!activePlan}>
                         <HardResetIcon />
-                        Hard Reset
+                        {!iconsOnly && "Hard Reset"}
                     </Button>
                 </ButtonGroup>
             </div>

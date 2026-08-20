@@ -18,6 +18,7 @@ interface TimerState {
     cycleCount: number
     phaseJustEnded: boolean
     lastEndedPhase: TimerPhase | null
+    iconsOnly: boolean
 }
 
 function makeId() {
@@ -41,6 +42,7 @@ function initialState(): TimerState {
         cycleCount: 0,
         phaseJustEnded: false,
         lastEndedPhase: null,
+        iconsOnly: false,
     }
 }
 
@@ -86,6 +88,7 @@ type Action =
     | { type: "HARD_RESET" }
     | { type: "SKIP" }
     | { type: "TICK" }
+    | { type: "SET_ICONS_ONLY"; iconsOnly: boolean }
     | { type: "HYDRATE"; state: TimerState }
 
 function activePlanOf(state: TimerState): TimerPlan | null {
@@ -246,6 +249,9 @@ function reducer(state: TimerState, action: Action): TimerState {
             }
         }
 
+        case "SET_ICONS_ONLY":
+            return {...state, iconsOnly: action.iconsOnly}
+
         default:
             return state
     }
@@ -263,6 +269,7 @@ interface TimerContextValue extends TimerState {
     reset: () => void
     hardReset: () => void
     skip: () => void
+    setIconsOnly: (iconsOnly: boolean) => void
 }
 
 const TimerContext = createContext<TimerContextValue | null>(null)
@@ -283,7 +290,8 @@ export function TimerProvider({children}: { children: React.ReactNode }) {
                     state: {
                         ...saved,
                         isRunning: false,
-                        phaseJustEnded: false
+                        phaseJustEnded: false,
+                        iconsOnly: saved.iconsOnly ?? false,
                     },
                 })
             }
@@ -320,6 +328,7 @@ export function TimerProvider({children}: { children: React.ReactNode }) {
             reset: () => dispatch({type: "RESET"}),
             hardReset: () => dispatch({type: "HARD_RESET"}),
             skip: () => dispatch({type: "SKIP"}),
+            setIconsOnly: (iconsOnly) => dispatch({type: "SET_ICONS_ONLY", iconsOnly}),
         }),
         [state]
     )
