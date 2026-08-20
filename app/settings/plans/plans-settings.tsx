@@ -1,4 +1,4 @@
-import { useState } from "react";
+import React, { useState } from "react";
 import { useTimer } from "@/context/timer/timer-context";
 import {closestCenter, DndContext, DragEndEvent, PointerSensor, useSensor, useSensors} from "@dnd-kit/core";
 import {SortableContext, verticalListSortingStrategy} from "@dnd-kit/sortable";
@@ -70,9 +70,10 @@ export function PlansSettings() {
     }
 
     return (
-        <>
+        <div className="flex flex-col gap-4">
             <div className="flex flex-col gap-4">
                 <DndContext
+                    id="plans-list-dnd-context"
                     sensors={sensors}
                     collisionDetection={closestCenter}
                     onDragEnd={handleDragEnd}
@@ -121,6 +122,6 @@ export function PlansSettings() {
                     <PlusIcon /> New plan
                 </Button>
             )}
-        </>
+        </div>
     )
 }

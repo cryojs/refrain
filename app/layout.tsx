@@ -1,45 +1,49 @@
-import type { Metadata } from "next";
-import { Geist, Geist_Mono, Inter } from "next/font/google";
+import type {Metadata} from "next";
+import {Geist, Geist_Mono, Inter} from "next/font/google";
 import "./globals.css";
-import { cn } from "@/lib/utils";
+import {cn} from "@/lib/utils";
 import Navbar from "@/components/navbar";
-import { TimerProvider } from "@/context/timer/timer-context";
+import {TimerProvider} from "@/context/timer/timer-context";
+import {ThemeProvider} from "@/components/theme-provider"
 
-const inter = Inter({subsets:['latin'],variable:'--font-sans'});
+const inter = Inter({subsets: ['latin'], variable: '--font-sans'});
 
 const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
+    variable: "--font-geist-sans",
+    subsets: ["latin"],
 });
 
 const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
+    variable: "--font-geist-mono",
+    subsets: ["latin"],
 });
 
 export const metadata: Metadata = {
-  title: "Refrain",
-  description: "When sound meets productivity.",
+    title: "Refrain",
+    description: "When sound meets productivity.",
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
-  return (
-    <html
-      lang="en"
-      className={cn("h-full", "antialiased", geistSans.variable, geistMono.variable, "font-sans", inter.variable, "dark")}
-    >
-      <body className="min-h-full flex flex-col h-full bg-background" suppressHydrationWarning>
-        <TimerProvider>
-          <div className={"mx-8 my-4"}>
-            <Navbar/>
-          </div>
-          {children}
-        </TimerProvider>
-      </body>
-    </html>
-  );
+export default function RootLayout({children}: Readonly<{children: React.ReactNode}>) {
+    return (
+        <html
+            lang="en"
+            className={cn("h-full", "antialiased", geistSans.variable, geistMono.variable, "font-sans", inter.variable)}
+            suppressHydrationWarning
+        >
+            <body className="min-h-full flex flex-col h-full bg-background" suppressHydrationWarning>
+                <ThemeProvider
+                    attribute="class"
+                    defaultTheme="dark"
+                    enableSystem={true}
+                >
+                    <TimerProvider>
+                        <div className={"mx-8 my-4"}>
+                            <Navbar/>
+                        </div>
+                        {children}
+                    </TimerProvider>
+                </ThemeProvider>
+            </body>
+        </html>
+    );
 }
