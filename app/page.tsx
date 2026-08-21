@@ -15,6 +15,8 @@ import {
     TimerReset as HardResetIcon,
 } from "lucide-react";
 import {useSettings} from "@/context/settings/settings-context";
+import React from "react";
+import {Loading} from "@/components/loading";
 
 export default function Home() {
     const {
@@ -36,6 +38,12 @@ export default function Home() {
     const totalSeconds = activePlan ? phaseSeconds(activePlan, phase) : 0
     const appClassName = "flex flex-col h-dvh justify-center items-center mx-6 my-2 gap-2"
     const {iconsOnly} = useSettings()
+    const [mounted, setMounted] = React.useState(false)
+
+    React.useEffect(() => {
+        // eslint-disable-next-line react-hooks/set-state-in-effect
+        setMounted(true)
+    }, [])
 
     if (plans.length === 0) return (
         <div className={appClassName}>
@@ -44,6 +52,8 @@ export default function Home() {
             </p>
         </div>
     )
+
+    if (!mounted) return <Loading />
 
     return (
         <div className={appClassName}>
