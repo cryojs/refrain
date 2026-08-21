@@ -1,10 +1,9 @@
-"use client"
-
 import { useSortable } from "@dnd-kit/sortable"
 import { CSS } from "@dnd-kit/utilities"
 import { TimerPlan } from "@/context/timer/types"
 import { Plan } from "./plan"
 import { DragHandle } from "./drag-handle"
+import React from "react";
 
 type SortablePlanItemProps = {
     plan: TimerPlan

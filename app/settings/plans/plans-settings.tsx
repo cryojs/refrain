@@ -1,3 +1,5 @@
+"use client"
+
 import React, { useState } from "react";
 import { useTimer } from "@/context/timer/timer-context";
 import {closestCenter, DndContext, DragEndEvent, PointerSensor, useSensor, useSensors} from "@dnd-kit/core";
