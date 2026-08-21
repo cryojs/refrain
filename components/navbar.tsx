@@ -11,7 +11,7 @@ import {
     Disc3 as RefrainIcon,
     Home as HomeIcon,
     BarChart as StatsIcon,
-    Music as MusicIcon,
+    NotebookPen as NotesIcon,
     Settings as SettingsIcon
 } from "lucide-react";
 
@@ -27,7 +27,7 @@ export default function Navbar() {
                 <NavigationMenuItem>
                     <NavigationMenuLink className={navigationMenuTriggerStyle()} render={
                         <Link href="/">
-                            <HomeIcon/>
+                            <HomeIcon />
                             <span className="hidden md:inline">Tasks</span>
                         </Link>
                     }/>
@@ -35,9 +35,9 @@ export default function Navbar() {
 
                 <NavigationMenuItem>
                     <NavigationMenuLink className={navigationMenuTriggerStyle()} render={
-                        <Link href="/music">
-                            <MusicIcon/>
-                            <span className="hidden md:inline">Music</span>
+                        <Link href="/notes">
+                            <NotesIcon />
+                            <span className="hidden md:inline">Notes</span>
                         </Link>
                     }/>
                 </NavigationMenuItem>
@@ -45,7 +45,7 @@ export default function Navbar() {
                 <NavigationMenuItem>
                     <NavigationMenuLink className={navigationMenuTriggerStyle()} render={
                         <Link href="/stats">
-                            <StatsIcon/>
+                            <StatsIcon />
                             <span className="hidden md:inline">Stats</span>
                         </Link>
                     }/>
@@ -54,7 +54,7 @@ export default function Navbar() {
                 <NavigationMenuItem>
                     <NavigationMenuLink className={navigationMenuTriggerStyle()} render={
                         <Link href="/settings">
-                            <SettingsIcon/>
+                            <SettingsIcon />
                             <span className="hidden md:inline">Settings</span>
                         </Link>
                     }/>
