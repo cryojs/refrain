@@ -4,6 +4,7 @@ import { PlansSettings } from "./plans/plans-settings";
 import {AppearanceSettings} from "@/app/settings/appearance-settings";
 import React from "react";
 import {Loading} from "@/components/loading";
+import {SoundSettings} from "@/app/settings/sound-settings";
 
 function heading(text: string) {
     return (
@@ -29,7 +30,8 @@ export default function Settings() {
             {heading("Appearance")}
             <AppearanceSettings />
 
-            {heading("Sounds")}
+            {heading("Music and Sounds")}
+            <SoundSettings />
         </div>
     )
 }

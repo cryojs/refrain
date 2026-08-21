@@ -7,11 +7,11 @@ import {
 import {Switch} from "@/components/ui/switch"
 import {useTheme} from "next-themes"
 import React from "react";
-import {useTimer} from "@/context/timer/timer-context";
+import {useSettings} from "@/context/settings/settings-context";
 
 export function AppearanceSettings() {
     const {resolvedTheme, setTheme} = useTheme()
-    const {iconsOnly, setIconsOnly} = useTimer()
+    const {iconsOnly, setIconsOnly} = useSettings()
 
     return (
         <>

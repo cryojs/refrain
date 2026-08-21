@@ -14,6 +14,7 @@ import {
     RotateCcw as ResetIcon,
     TimerReset as HardResetIcon,
 } from "lucide-react";
+import {useSettings} from "@/context/settings/settings-context";
 
 export default function Home() {
     const {
@@ -34,7 +35,7 @@ export default function Home() {
     } = useTimer()
     const totalSeconds = activePlan ? phaseSeconds(activePlan, phase) : 0
     const appClassName = "flex flex-col h-dvh justify-center items-center mx-6 my-2 gap-2"
-    const {iconsOnly} = useTimer()
+    const {iconsOnly} = useSettings()
 
     if (plans.length === 0) return (
         <div className={appClassName}>

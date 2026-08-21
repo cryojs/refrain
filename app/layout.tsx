@@ -5,6 +5,7 @@ import {cn} from "@/lib/utils";
 import Navbar from "@/components/navbar";
 import {TimerProvider} from "@/context/timer/timer-context";
 import {ThemeProvider} from "@/components/theme-provider"
+import {SettingsProvider} from "@/context/settings/settings-context"
 
 const inter = Inter({subsets: ['latin'], variable: '--font-sans'});
 
@@ -23,27 +24,29 @@ export const metadata: Metadata = {
     description: "When sound meets productivity.",
 };
 
-export default function RootLayout({children}: Readonly<{children: React.ReactNode}>) {
+export default function RootLayout({children}: Readonly<{ children: React.ReactNode }>) {
     return (
         <html
             lang="en"
             className={cn("h-full", "antialiased", geistSans.variable, geistMono.variable, "font-sans", inter.variable)}
             suppressHydrationWarning
         >
-            <body className="min-h-full flex flex-col h-full bg-background" suppressHydrationWarning>
-                <ThemeProvider
-                    attribute="class"
-                    defaultTheme="dark"
-                    enableSystem={true}
-                >
-                    <TimerProvider>
-                        <div className={"mx-8 my-4"}>
-                            <Navbar/>
-                        </div>
-                        {children}
-                    </TimerProvider>
-                </ThemeProvider>
-            </body>
+        <body className="min-h-full flex flex-col h-full bg-background" suppressHydrationWarning>
+        <SettingsProvider>
+            <ThemeProvider
+                attribute="class"
+                defaultTheme="dark"
+                enableSystem={true}
+            >
+                <TimerProvider>
+                    <div className={"mx-8 my-4"}>
+                        <Navbar/>
+                    </div>
+                    {children}
+                </TimerProvider>
+            </ThemeProvider>
+        </SettingsProvider>
+        </body>
         </html>
     );
 }
