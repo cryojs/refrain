@@ -25,19 +25,39 @@ export default function Navbar() {
                 </NavigationMenuItem>
 
                 <NavigationMenuItem>
-                    <NavigationMenuLink className={navigationMenuTriggerStyle()} render={<Link href="/"> <HomeIcon/>Tasks</Link>}/>
+                    <NavigationMenuLink className={navigationMenuTriggerStyle()} render={
+                        <Link href="/">
+                            <HomeIcon/>
+                            <span className="hidden md:inline">Tasks</span>
+                        </Link>
+                    }/>
                 </NavigationMenuItem>
 
                 <NavigationMenuItem>
-                    <NavigationMenuLink className={navigationMenuTriggerStyle()} render={<Link href="/music"> <MusicIcon/>Music</Link>}/>
+                    <NavigationMenuLink className={navigationMenuTriggerStyle()} render={
+                        <Link href="/music">
+                            <MusicIcon/>
+                            <span className="hidden md:inline">Music</span>
+                        </Link>
+                    }/>
                 </NavigationMenuItem>
 
                 <NavigationMenuItem>
-                    <NavigationMenuLink className={navigationMenuTriggerStyle()} render={<Link href="/stats"> <StatsIcon/>Stats</Link>}/>
+                    <NavigationMenuLink className={navigationMenuTriggerStyle()} render={
+                        <Link href="/stats">
+                            <StatsIcon/>
+                            <span className="hidden md:inline">Stats</span>
+                        </Link>
+                    }/>
                 </NavigationMenuItem>
 
                 <NavigationMenuItem>
-                    <NavigationMenuLink className={navigationMenuTriggerStyle()} render={<Link href="/settings"> <SettingsIcon/>Settings</Link>}/>
+                    <NavigationMenuLink className={navigationMenuTriggerStyle()} render={
+                        <Link href="/settings">
+                            <SettingsIcon/>
+                            <span className="hidden md:inline">Settings</span>
+                        </Link>
+                    }/>
                 </NavigationMenuItem>
             </NavigationMenuList>
         </NavigationMenu>
