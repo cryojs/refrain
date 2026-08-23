@@ -42,7 +42,7 @@ export function TimerSection() {
     } = useTimer()
     const totalSeconds = activePlan ? phaseSeconds(activePlan, phase) : 0
     const {iconsOnly} = useSettings()
-    const appClassName = "flex flex-col max-w-48 justify-center items-center gap-2 mx-30"
+    const appClassName = "flex flex-col max-w-48 justify-center items-center gap-2 mx-40"
 
     if (plans.length === 0) return (
         <div className={appClassName}>

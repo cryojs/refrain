@@ -16,10 +16,11 @@ export default function Home() {
     if (!mounted) return <Loading/>
 
     return (
-        <div className="flex h-dvh mx-6 my-2 justify-center items-center">
-            <div className="flex flex-row justify-center items-center gap-20">
-                <TimerSection />
-                <TaskSection />
+        <div className="flex min-h-130 h-dvh mx-6 my-2 justify-center md:items-center">
+            <div
+                className="pb-8 flex flex-col md:flex-row justify-center items-center gap-10 md:gap-[clamp(0px,calc(30dvw-300px),5rem)]">
+                <TimerSection/>
+                <TaskSection/>
             </div>
         </div>
     );
