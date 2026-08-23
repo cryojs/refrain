@@ -1,14 +1,10 @@
 export interface TimerPlan {
   id: string
   name: string
-  /** Length of a study period (minutes) */
   studyMinutes: number
-  /** Length of a short break (minutes) */
   shortBreakMinutes: number
-  /** Length of a long break (minutes) */
   longBreakMinutes: number
-  /** How many short breaks happen before the next break is a long break */
-  shortBreaksUntilLong: number
+  shortBreaksUntilLong: number // How many short breaks happen before the next break is a long break
 }
 
 export type TimerPhase = "study" | "short-break" | "long-break"
