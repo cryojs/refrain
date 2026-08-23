@@ -6,6 +6,7 @@ import Navbar from "@/components/navbar";
 import {TimerProvider} from "@/context/timer/timer-context";
 import {ThemeProvider} from "@/components/theme-provider"
 import {SettingsProvider} from "@/context/settings/settings-context"
+import {TasksProvider} from "@/context/tasks/tasks-context";
 
 const inter = Inter({subsets: ['latin'], variable: '--font-sans'});
 
@@ -39,10 +40,12 @@ export default function RootLayout({children}: Readonly<{ children: React.ReactN
                 enableSystem={true}
             >
                 <TimerProvider>
-                    <div className={"mx-8 my-4"}>
-                        <Navbar/>
-                    </div>
-                    {children}
+                    <TasksProvider>
+                        <div className={"mx-8 my-4"}>
+                            <Navbar/>
+                        </div>
+                        {children}
+                    </TasksProvider>
                 </TimerProvider>
             </ThemeProvider>
         </SettingsProvider>

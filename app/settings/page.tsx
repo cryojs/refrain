@@ -32,6 +32,8 @@ export default function Settings() {
 
             {heading("Other")}
             <OtherSettings />
+
+            <div className="mt-10" />
         </div>
     )
 }
