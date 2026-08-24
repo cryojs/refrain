@@ -4,9 +4,11 @@ import React from "react";
 import {Loading} from "@/components/loading";
 import {TimerSection} from "@/components/timer/timer-section";
 import {TaskSection} from "@/components/tasks/task-section";
+import {useSettings} from "@/context/settings/settings-context";
 
 export default function Home() {
     const [mounted, setMounted] = React.useState(false)
+    const {removeTodo} = useSettings();
 
     React.useEffect(() => {
         // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -20,7 +22,7 @@ export default function Home() {
             <div
                 className="pb-8 flex flex-col md:flex-row justify-center items-center gap-10 md:gap-[clamp(0px,calc(30dvw-300px),5rem)]">
                 <TimerSection/>
-                <TaskSection/>
+                {!removeTodo && <TaskSection/>}
             </div>
         </div>
     );

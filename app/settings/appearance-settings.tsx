@@ -11,7 +11,7 @@ import {useSettings} from "@/context/settings/settings-context";
 
 export function AppearanceSettings() {
     const {resolvedTheme, setTheme} = useTheme()
-    const {iconsOnly, setIconsOnly} = useSettings()
+    const {iconsOnly, setIconsOnly, removeTodo, setRemoveTodo} = useSettings()
 
     return (
         <>
@@ -45,6 +45,24 @@ export function AppearanceSettings() {
                     checked={iconsOnly}
                     onCheckedChange={(checked: boolean) => {
                         setIconsOnly(checked)
+                    }}
+                />
+            </Field>
+
+            <Field orientation="horizontal" className="max-w">
+                <FieldContent>
+                    <FieldLabel htmlFor="switch-remove-todo">
+                        Hide to-do list
+                    </FieldLabel>
+                    <FieldDescription>
+                        Removes the to-do list in the tasks page.
+                    </FieldDescription>
+                </FieldContent>
+                <Switch
+                    id="switch-remove-todo"
+                    checked={removeTodo}
+                    onCheckedChange={(checked: boolean) => {
+                        setRemoveTodo(checked)
                     }}
                 />
             </Field>

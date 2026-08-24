@@ -6,9 +6,10 @@ import {DEFAULT_SETTINGS, SettingsState} from "./types"
 const STORAGE_KEY = "refrain-settings"
 
 type Action =
-    | { type: "SET_ICONS_ONLY"; iconsOnly: boolean }
-    | { type: "SET_SFX_VOLUME"; sfxVolume: number }
     | { type: "HYDRATE"; state: SettingsState }
+    | { type: "SET_ICONS_ONLY"; iconsOnly: boolean }
+    | { type: "SET_REMOVE_TODO"; removeTodo: boolean }
+    | { type: "SET_SFX_VOLUME"; sfxVolume: number }
 
 function reducer(state: SettingsState, action: Action): SettingsState {
     switch (action.type) {
@@ -16,6 +17,8 @@ function reducer(state: SettingsState, action: Action): SettingsState {
             return action.state
         case "SET_ICONS_ONLY":
             return {...state, iconsOnly: action.iconsOnly}
+        case "SET_REMOVE_TODO":
+            return {...state, removeTodo: action.removeTodo}
         case "SET_SFX_VOLUME":
             return {...state, sfxVolume: action.sfxVolume}
         default:
@@ -26,6 +29,7 @@ function reducer(state: SettingsState, action: Action): SettingsState {
 interface SettingsContextValue extends SettingsState {
     isHydrated: boolean
     setIconsOnly: (iconsOnly: boolean) => void
+    setRemoveTodo: (removeTodo: boolean) => void
     setSfxVolume: (sfxVolume: number) => void
 }
 
@@ -45,8 +49,6 @@ export function SettingsProvider({children}: { children: React.ReactNode }) {
                 const saved = JSON.parse(raw) as Partial<SettingsState>
                 dispatch({
                     type: "HYDRATE",
-                    // merge over defaults so any settings added later
-                    // that are missing from old saved data still get a value
                     state: {...DEFAULT_SETTINGS, ...saved},
                 })
             }
@@ -70,6 +72,7 @@ export function SettingsProvider({children}: { children: React.ReactNode }) {
             ...state,
             isHydrated,
             setIconsOnly: (iconsOnly) => dispatch({type: "SET_ICONS_ONLY", iconsOnly}),
+            setRemoveTodo: (removeTodo) => dispatch({type: "SET_REMOVE_TODO", removeTodo}),
             setSfxVolume: (sfxVolume) => dispatch({type: "SET_SFX_VOLUME", sfxVolume}),
         }),
         [state, isHydrated]
