@@ -107,7 +107,7 @@ function SortableTaskItem({task, toggleTask, editTask, deleteTask}: SortableTask
 }
 
 export function TaskSection() {
-    const {tasks, totalCount, completedCount, addTask, deleteTask, toggleTask, moveTask, editTask} = useTasks()
+    const {tasks, totalCount, completedCount, addTask, deleteTask, toggleTask, moveTask, editTask, clearCompletedTasks, clearTasks} = useTasks()
     const sensors = useSensors(useSensor(PointerSensor))
 
     function handleDragEnd(event: DragEndEvent) {
@@ -151,8 +151,8 @@ export function TaskSection() {
                     <Button
                         variant="ghost"
                         size="icon"
-                        disabled={totalCount === 0}
-                        onClick={() => addTask("")}
+                        disabled={completedCount === 0}
+                        onClick={() => clearCompletedTasks()}
                         className="text-muted-foreground hover:text-foreground hover:bg-transparent!"
                     >
                         <ClearCheckedIcon size={14}/>
@@ -160,8 +160,8 @@ export function TaskSection() {
                     <Button
                         variant="ghost"
                         size="icon"
-                        disabled={completedCount === 0}
-                        onClick={() => addTask("")}
+                        disabled={totalCount === 0}
+                        onClick={() => clearTasks()}
                         className="text-muted-foreground hover:text-destructive hover:bg-transparent!"
                     >
                         <ClearIcon size={14}/>

@@ -12,6 +12,8 @@ type Action =
     | { type: "DELETE_TASK"; id: string }
     | { type: "TOGGLE_TASK"; id: string }
     | { type: "MOVE_TASK"; fromIndex: number; toIndex: number }
+    | { type: "CLEAR_COMPLETED_TASKS" }
+    | { type: "CLEAR_TASKS" }
 
 function reducer(state: TasksState, action: Action): TasksState {
     switch (action.type) {
@@ -53,6 +55,12 @@ function reducer(state: TasksState, action: Action): TasksState {
             return {...state, tasks}
         }
 
+        case "CLEAR_COMPLETED_TASKS":
+            return {...state, tasks: state.tasks.filter((t) => !t.completed)}
+
+        case "CLEAR_TASKS":
+            return {...state, tasks: []}
+
         default:
             return state
     }
@@ -67,6 +75,8 @@ interface TasksContextValue extends TasksState {
     deleteTask: (id: string) => void
     toggleTask: (id: string) => void
     moveTask: (fromIndex: number, toIndex: number) => void
+    clearCompletedTasks: () => void
+    clearTasks: () => void
 }
 
 const TasksContext = createContext<TasksContextValue | null>(null)
@@ -114,6 +124,8 @@ export function TasksProvider({children}: { children: React.ReactNode }) {
             deleteTask: (id) => dispatch({type: "DELETE_TASK", id}),
             toggleTask: (id) => dispatch({type: "TOGGLE_TASK", id}),
             moveTask: (fromIndex, toIndex) => dispatch({type: "MOVE_TASK", fromIndex, toIndex}),
+            clearCompletedTasks: () => dispatch({type: "CLEAR_COMPLETED_TASKS"}),
+            clearTasks: () => dispatch({type: "CLEAR_TASKS"}),
         }),
         [state, isHydrated]
     )
