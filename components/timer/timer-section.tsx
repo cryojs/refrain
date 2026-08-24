@@ -43,6 +43,7 @@ export function TimerSection() {
     const totalSeconds = activePlan ? phaseSeconds(activePlan, phase) : 0
     const {iconsOnly} = useSettings()
     const appClassName = "flex flex-col max-w-48 justify-center items-center gap-2 mx-40"
+    const buttonSize = iconsOnly ? "icon" : "default";
 
     if (plans.length === 0) return (
         <div className={appClassName}>
@@ -87,27 +88,27 @@ export function TimerSection() {
 
             <div className="flex gap-2">
                 {isRunning ? (
-                    <Button onClick={pause}>
+                    <Button size={buttonSize} onClick={pause}>
                         <PauseIcon/>
                         {!iconsOnly && "Pause"}
                     </Button>
                 ) : (
-                    <Button onClick={start} disabled={!activePlan}>
+                    <Button size={buttonSize} disabled={!activePlan} onClick={start}>
                         <PlayIcon/>
                         {!iconsOnly && "Start"}
                     </Button>
                 )}
 
                 <ButtonGroup>
-                    <Button variant="outline" onClick={skip} disabled={!activePlan}>
+                    <Button variant="outline" size={buttonSize} disabled={!activePlan} onClick={skip}>
                         <SkipIcon/>
                         {!iconsOnly && "Skip"}
                     </Button>
-                    <Button variant="outline" onClick={reset} disabled={!activePlan}>
+                    <Button variant="outline" size={buttonSize} disabled={!activePlan} onClick={reset}>
                         <ResetIcon/>
                         {!iconsOnly && "Reset"}
                     </Button>
-                    <Button variant="destructive" onClick={hardReset} disabled={!activePlan}>
+                    <Button variant="destructive" size={buttonSize} disabled={!activePlan} onClick={hardReset}>
                         <HardResetIcon/>
                         {!iconsOnly && "Hard Reset"}
                     </Button>

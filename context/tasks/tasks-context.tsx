@@ -60,6 +60,8 @@ function reducer(state: TasksState, action: Action): TasksState {
 
 interface TasksContextValue extends TasksState {
     isHydrated: boolean
+    totalCount: number
+    completedCount: number
     addTask: (value: string) => void
     editTask: (id: string, text: string) => void
     deleteTask: (id: string) => void
@@ -105,6 +107,8 @@ export function TasksProvider({children}: { children: React.ReactNode }) {
         () => ({
             ...state,
             isHydrated,
+            totalCount: state.tasks.length,
+            completedCount: state.tasks.filter((t) => t.completed).length,
             addTask: (value) => dispatch({type: "ADD_TASK", value}),
             editTask: (id, text) => dispatch({type: "EDIT_TASK", id, text}),
             deleteTask: (id) => dispatch({type: "DELETE_TASK", id}),

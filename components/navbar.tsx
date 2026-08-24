@@ -27,7 +27,7 @@ export default function Navbar() {
                 <NavigationMenuItem>
                     <NavigationMenuLink className={navigationMenuTriggerStyle()} render={
                         <Link href="/">
-                            <HomeIcon />
+                            <HomeIcon data-icon="inline-start" />
                             <span className="hidden md:inline">Tasks</span>
                         </Link>
                     }/>
@@ -36,7 +36,7 @@ export default function Navbar() {
                 <NavigationMenuItem>
                     <NavigationMenuLink className={navigationMenuTriggerStyle()} render={
                         <Link href="/notes">
-                            <NotesIcon />
+                            <NotesIcon data-icon="inline-start" />
                             <span className="hidden md:inline">Notes</span>
                         </Link>
                     }/>
@@ -45,7 +45,7 @@ export default function Navbar() {
                 <NavigationMenuItem>
                     <NavigationMenuLink className={navigationMenuTriggerStyle()} render={
                         <Link href="/stats">
-                            <StatsIcon />
+                            <StatsIcon data-icon="inline-start" />
                             <span className="hidden md:inline">Stats</span>
                         </Link>
                     }/>
@@ -54,7 +54,7 @@ export default function Navbar() {
                 <NavigationMenuItem>
                     <NavigationMenuLink className={navigationMenuTriggerStyle()} render={
                         <Link href="/settings">
-                            <SettingsIcon />
+                            <SettingsIcon data-icon="inline-start" />
                             <span className="hidden md:inline">Settings</span>
                         </Link>
                     }/>
