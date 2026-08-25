@@ -13,13 +13,14 @@ import {
 } from "@/components/ui/dropdown-menu"
 import {
     FileText as FileIcon,
-    MoreHorizontal as OptionsIcon,
+    EllipsisVertical as OptionsIcon,
     Pencil as RenameIcon,
     Plus as AddIcon,
     Trash2 as DeleteIcon
 } from "lucide-react"
 import {cn} from "@/lib/utils"
 import {DeletePageDialog} from "./delete-page-dialog"
+import {Card} from "@/components/ui/card";
 
 export function PageSidebar() {
     const {pages, activePageId, addPage, setActivePage, editPageTitle, deletePage} = useNotes()
@@ -55,17 +56,17 @@ export function PageSidebar() {
                 </Button>
             </div>
             <ScrollArea className="flex-1 min-h-0 pr-2 mt-1">
-                <div className="flex flex-col gap-0.5 p-2">
+                <div className="flex flex-col gap-2 p-2">
                     {pages.length === 0 && (
                         <p className="px-2 py-4 text-center text-xs text-muted-foreground">
                             No pages yet. Create one to get started.
                         </p>
                     )}
                     {pages.map((page) => (
-                        <div
+                        <Card
                             key={page.id}
                             className={cn(
-                                "group flex items-center gap-1 rounded-md px-2 py-1.5 text-sm cursor-pointer",
+                                "flex flex-row items-center gap-1 pl-3 pr-1 py-1.5 text-sm cursor-pointer bg-transparent",
                                 page.id === activePageId
                                     ? "bg-accent text-accent-foreground"
                                     : "hover:bg-accent/50"
@@ -95,7 +96,7 @@ export function PageSidebar() {
                                         <Button
                                             size="icon"
                                             variant="ghost"
-                                            className="h-6 w-6 opacity-0 group-hover:opacity-100"
+                                            className="h-6 w-6 opacity-50 group-hover:opacity-100"
                                         />
                                     }
                                     onClick={(e) => e.stopPropagation()}
@@ -117,7 +118,7 @@ export function PageSidebar() {
                                     </DropdownMenuItem>
                                 </DropdownMenuContent>
                             </DropdownMenu>
-                        </div>
+                        </Card>
                     ))}
                 </div>
             </ScrollArea>
