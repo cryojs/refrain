@@ -35,7 +35,7 @@ function reducer(state: NotesState, action: Action): NotesState {
             }
             return {
                 ...state,
-                pages: [...state.pages, newPage],
+                pages: [newPage, ...state.pages],
                 activePageId: newPage.id,
             }
         }

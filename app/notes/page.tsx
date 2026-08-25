@@ -1,7 +1,15 @@
+import {PageSidebar} from "@/app/notes/page-sidebar";
+import {NoteEditor} from "@/app/notes/note-editor";
+import {NotesProvider} from "@/context/notes/notes-context";
+import React from "react";
+
 export default function Home() {
     return (
-        <div className={"mx-6 my-2"}>
-            <p>write any quick notes, thoughts to remember, and reflections</p>
-        </div>
+        <NotesProvider>
+            <div className="flex h-dvh w-full overflow-hidden">
+                <PageSidebar/>
+                <NoteEditor/>
+            </div>
+        </NotesProvider>
     );
 }
