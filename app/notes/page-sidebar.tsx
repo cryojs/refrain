@@ -41,8 +41,7 @@ export function PageSidebar() {
     const pendingDeletePage = pages.find((p) => p.id === pendingDeleteId) ?? null
 
     return (
-        // Added min-h-0 to ensure the flex child correctly shrinks and allows the ScrollArea to scroll
-        <div className="flex h-dvh w-64 flex-col min-h-0 ml-6 mr-2 pb-25">
+        <div className="flex h-dvh w-32 md:w-64 flex-col min-h-0 ml-6 mr-2 pb-25">
             <div className="flex items-center justify-between px-4 py-1 shrink-0">
                 <span className="text-sm font-semibold">Notes</span>
                 <Button

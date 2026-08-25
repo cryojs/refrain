@@ -45,7 +45,7 @@ export function NoteEditor() {
                                 if (e.key === "Enter") (e.target as HTMLInputElement).blur()
                             }}
                             placeholder="Untitled"
-                            className="border-none text-2xl font-semibold focus-visible:ring-0"
+                            className="border-none font-semibold focus-visible:ring-0"
                         />
                         <TabsList className="ml-4">
                             <TabsTrigger value="write">Write</TabsTrigger>
