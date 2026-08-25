@@ -14,7 +14,6 @@ export function NoteEditor() {
     const {activePage, editPageTitle, editPageContent} = useNotes()
     const [titleDraft, setTitleDraft] = useState(activePage?.title ?? "")
 
-    // Keep the title input in sync when the active page changes
     useEffect(() => {
         setTitleDraft(activePage?.title ?? "")
     }, [activePage?.id, activePage?.title])
@@ -34,7 +33,6 @@ export function NoteEditor() {
     }
 
     return (
-        // Changed h-dvh to h-full so it correctly respects the space left by your navbar
         <div className="flex h-full flex-1 flex-col min-h-0 overflow-hidden">
             <Tabs defaultValue="preview" className="flex h-full flex-col min-h-0 overflow-hidden">
                 <div className="px-6 shrink-0 pt-2">
@@ -70,7 +68,30 @@ export function NoteEditor() {
                     />
                 </TabsContent>
 
-                <TabsContent value="preview" className="flex-1 min-h-0 overflow-auto px-6 pb-6 pt-2 m-0 data-[state=active]:flex flex-col">
+                <TabsContent
+                    value="preview"
+                    className="flex-1 min-h-0 overflow-y-auto px-6 pb-6 pt-2 m-0 data-[state=active]:flex flex-col"
+                    onClick={(e) => {
+                        const target = e.target as HTMLElement
+                        const anchor = target.closest("a")
+                        if (anchor && anchor.getAttribute("href")?.startsWith("#")) {
+                            e.preventDefault()
+                            const id = anchor.getAttribute("href")?.substring(1)
+                            const el = id ? document.getElementById(id) : null
+                            const container = e.currentTarget
+                            if (el && container) {
+                                const containerRect = container.getBoundingClientRect()
+                                const elRect = el.getBoundingClientRect()
+                                const scrollTop = container.scrollTop
+                                const offset = elRect.top - containerRect.top
+                                container.scrollTo({
+                                    top: scrollTop + offset,
+                                    behavior: "smooth"
+                                })
+                            }
+                        }
+                    }}
+                >
                     {activePage.content.trim() ? (
                         <article className="typeset typeset-notes">
                             <ReactMarkdown remarkPlugins={[remarkGfm]}>
