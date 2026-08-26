@@ -1,4 +1,4 @@
-import {TimerPlan} from "@/context/timer/types"
+import {TimerPlan} from "@/contexts/timer/types"
 import {Card} from "@/components/ui/card";
 import {Button} from "@/components/ui/button";
 import {SquarePen as EditIcon, Trash2 as DeleteIcon} from "lucide-react";

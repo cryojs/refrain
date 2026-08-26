@@ -1,7 +1,7 @@
 "use client"
 
 import React, {useState} from "react"
-import {useNotes} from "@/context/notes/notes-context"
+import {useNotes} from "@/contexts/notes/notes-context"
 import {Button} from "@/components/ui/button"
 import {Input} from "@/components/ui/input"
 import {ScrollArea} from "@/components/ui/scroll-area"

@@ -1,6 +1,6 @@
-import {useTimer} from "@/context/timer/timer-context";
-import {PHASE_LABELS, phaseSeconds} from "@/context/timer/types";
-import {useSettings} from "@/context/settings/settings-context";
+import {useTimer} from "@/contexts/timer/timer-context";
+import {PHASE_LABELS, phaseSeconds} from "@/contexts/timer/types";
+import {useSettings} from "@/contexts/settings/settings-context";
 import {
     Select,
     SelectContent,
@@ -20,7 +20,7 @@ import {
     TimerReset as HardResetIcon
 } from "lucide-react";
 import {ButtonGroup} from "@/components/ui/button-group";
-import {PhaseCompleteEffects} from "@/context/timer/phase-complete-effects";
+import {PhaseCompleteEffects} from "@/contexts/timer/phase-complete-effects";
 import React from "react";
 
 export function TimerSection() {

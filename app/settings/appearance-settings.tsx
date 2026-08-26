@@ -7,7 +7,7 @@ import {
 import {Switch} from "@/components/ui/switch"
 import {useTheme} from "next-themes"
 import React from "react";
-import {useSettings} from "@/context/settings/settings-context";
+import {useSettings} from "@/contexts/settings/settings-context";
 
 export function AppearanceSettings() {
     const {resolvedTheme, setTheme} = useTheme()

@@ -1,6 +1,6 @@
 import {PageSidebar} from "@/app/notes/page-sidebar";
 import {NoteEditor} from "@/app/notes/note-editor";
-import {NotesProvider} from "@/context/notes/notes-context";
+import {NotesProvider} from "@/contexts/notes/notes-context";
 import React from "react";
 
 export default function Home() {

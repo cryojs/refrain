@@ -2,7 +2,7 @@
 
 import {Label} from "@/components/ui/label"
 import {Slider} from "@/components/ui/slider"
-import {useSettings} from "@/context/settings/settings-context"
+import {useSettings} from "@/contexts/settings/settings-context"
 
 export function OtherSettings() {
     const {sfxVolume, setSfxVolume, isHydrated} = useSettings()

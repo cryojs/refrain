@@ -9,7 +9,7 @@ import {
     CardHeader,
     CardTitle,
 } from "@/components/ui/card";
-import { useStats } from "@/context/stats/stats-context";
+import { useStats } from "@/contexts/stats/stats-context";
 
 const theme: ThemeInput = {
     light: [

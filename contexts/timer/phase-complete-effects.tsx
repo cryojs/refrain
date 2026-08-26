@@ -3,7 +3,7 @@
 import {useEffect, useRef} from "react"
 import confetti from "canvas-confetti"
 import {useTimer} from "./timer-context"
-import {useSettings} from "@/context/settings/settings-context";
+import {useSettings} from "@/contexts/settings/settings-context";
 
 const WORK_DONE_SOUND = "/sounds/work-done.mp3"
 const BREAK_DONE_SOUND = "/sounds/break-done.mp3"

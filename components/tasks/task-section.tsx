@@ -19,8 +19,8 @@ import {GripVertical as GripIcon, Trash2 as TrashIcon, Plus as PlusIcon, BookChe
 import {Card} from "@/components/ui/card"
 import {Checkbox} from "@/components/ui/checkbox"
 import {Field, FieldContent, FieldGroup, FieldLabel} from "@/components/ui/field"
-import {useTasks} from "@/context/tasks/tasks-context"
-import {Task} from "@/context/tasks/types"
+import {useTasks} from "@/contexts/tasks/tasks-context"
+import {Task} from "@/contexts/tasks/types"
 import {Button} from "@/components/ui/button";
 
 type DragHandleProps = {

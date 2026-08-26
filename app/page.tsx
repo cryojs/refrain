@@ -4,7 +4,7 @@ import React from "react";
 import {Loading} from "@/components/loading";
 import {TimerSection} from "@/components/timer/timer-section";
 import {TaskSection} from "@/components/tasks/task-section";
-import {useSettings} from "@/context/settings/settings-context";
+import {useSettings} from "@/contexts/settings/settings-context";
 import {checkLocalStorage} from "@/lib/storage"
 
 export default function Home() {

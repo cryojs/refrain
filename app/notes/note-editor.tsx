@@ -1,7 +1,7 @@
 "use client"
 
 import React, {useEffect, useState} from "react"
-import {useNotes} from "@/context/notes/notes-context"
+import {useNotes} from "@/contexts/notes/notes-context"
 import {Textarea} from "@/components/ui/textarea"
 import {Input} from "@/components/ui/input"
 import {Tabs, TabsContent, TabsList, TabsTrigger} from "@/components/ui/tabs"

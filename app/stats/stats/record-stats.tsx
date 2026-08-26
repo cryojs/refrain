@@ -1,6 +1,6 @@
 "use client";
 
-import {useStats} from "@/context/stats/stats-context";
+import {useStats} from "@/contexts/stats/stats-context";
 import {Card, CardContent, CardHeader, CardTitle} from "@/components/ui/card";
 import {Trophy as RecordIcon, CalendarClock as BestDayIcon, Flame as StreakIcon, Hourglass as TotalHoursIcon} from "lucide-react";
 

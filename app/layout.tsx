@@ -3,11 +3,11 @@ import {Geist, Geist_Mono, Inter} from "next/font/google";
 import "./globals.css";
 import {cn} from "@/lib/utils";
 import Navbar from "@/components/navbar";
-import {TimerProvider} from "@/context/timer/timer-context";
+import {TimerProvider} from "@/contexts/timer/timer-context";
 import {ThemeProvider} from "@/components/theme-provider"
-import {SettingsProvider} from "@/context/settings/settings-context"
-import {TasksProvider} from "@/context/tasks/tasks-context";
-import {StatsProvider} from "@/context/stats/stats-context";
+import {SettingsProvider} from "@/contexts/settings/settings-context"
+import {TasksProvider} from "@/contexts/tasks/tasks-context";
+import {StatsProvider} from "@/contexts/stats/stats-context";
 
 const inter = Inter({subsets: ['latin'], variable: '--font-sans'});
 

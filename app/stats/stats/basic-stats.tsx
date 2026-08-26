@@ -7,7 +7,7 @@ import {
     CardHeader,
     CardTitle,
 } from "@/components/ui/card";
-import {useStats} from "@/context/stats/stats-context";
+import {useStats} from "@/contexts/stats/stats-context";
 
 function formatHours(hours: number): string {
     if (hours === 0) return "0h";

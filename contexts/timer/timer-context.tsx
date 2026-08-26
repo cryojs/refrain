@@ -3,7 +3,7 @@
 import React, {createContext, useContext, useEffect, useMemo, useReducer, useRef} from "react"
 import {DEFAULT_PLAN, phaseSeconds, TimerPhase, TimerPlan} from "./types"
 import { arrayMove } from "@dnd-kit/sortable"
-import { useStats } from "@/context/stats/stats-context"
+import { useStats } from "@/contexts/stats/stats-context"
 
 const STORAGE_KEY = "refrain-timer-state"
 

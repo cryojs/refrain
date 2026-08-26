@@ -1,7 +1,7 @@
 "use client"
 
 import React, { useState } from "react";
-import { useTimer } from "@/context/timer/timer-context";
+import { useTimer } from "@/contexts/timer/timer-context";
 import {closestCenter, DndContext, DragEndEvent, PointerSensor, useSensor, useSensors} from "@dnd-kit/core";
 import {SortableContext, verticalListSortingStrategy} from "@dnd-kit/sortable";
 import {Plus as PlusIcon} from "lucide-react";
@@ -9,7 +9,7 @@ import {Plus as PlusIcon} from "lucide-react";
 import {PlanSettings} from "@/app/settings/plans/plan-settings";
 import {SortablePlanItem} from "@/app/settings/plans/sortable-plan-item";
 import {Button} from "@/components/ui/button";
-import {DEFAULT_PLAN, TimerPlan} from "@/context/timer/types";
+import {DEFAULT_PLAN, TimerPlan} from "@/contexts/timer/types";
 
 type PlanForm = Omit<TimerPlan, "id">
 

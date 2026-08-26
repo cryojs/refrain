@@ -1,6 +1,6 @@
 import {Card} from "@/components/ui/card";
 import {Button} from "@/components/ui/button";
-import {TimerPlan} from "@/context/timer/types";
+import {TimerPlan} from "@/contexts/timer/types";
 import {Dispatch, SetStateAction} from "react";
 import {Field, FieldGroup, FieldLabel} from "@/components/ui/field";
 import {Input} from "@/components/ui/input";

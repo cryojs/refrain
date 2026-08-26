@@ -14,7 +14,7 @@ import {
     ChartTooltip,
     ChartTooltipContent,
 } from "@/components/ui/chart";
-import { useStats } from "@/context/stats/stats-context";
+import { useStats } from "@/contexts/stats/stats-context";
 
 const chartConfig = {
     hours: {
