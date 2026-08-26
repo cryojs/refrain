@@ -190,10 +190,10 @@
         &:where(ol[type="i" i]) {
             list-style-type: lower-roman;
         }
-        &:where(ol[type="A" s]) {
+        &:where(ol[type="A"]) {
             list-style-type: upper-alpha;
         }
-        &:where(ol[type="I" s]) {
+        &:where(ol[type="I"]) {
             list-style-type: upper-roman;
         }
         &:where(ul, ol) {
