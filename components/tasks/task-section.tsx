@@ -121,7 +121,7 @@ export function TaskSection() {
 
     return (
         <Card
-            className="flex flex-col min-w-lg md:min-w-70 lg:min-w-120 max-h-128 items-stretch bg-background ring-0 shadow-none pl-8 pr-12 gap-2 overflow-y-auto">
+            className="flex flex-col min-w-lg md:min-w-70 lg:min-w-120 min-h-64 max-h-128 items-stretch bg-background ring-0 shadow-none pl-8 pr-12 gap-2 overflow-y-auto">
             <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
                 <SortableContext items={tasks.map((t) => t.id)} strategy={verticalListSortingStrategy}>
                     <FieldGroup className="max-w-full gap-2">
