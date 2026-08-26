@@ -1,95 +1,70 @@
-"use client"
+"use client";
 
-import { Activity, TrendingUp } from "lucide-react"
-import { Area, AreaChart, CartesianGrid, XAxis } from "recharts"
-
+import { Bar, BarChart, CartesianGrid, XAxis } from "recharts";
 import {
     Card,
     CardContent,
     CardDescription,
-    CardFooter,
     CardHeader,
     CardTitle,
-} from "@/components/ui/card"
+} from "@/components/ui/card";
 import {
+    type ChartConfig,
     ChartContainer,
     ChartTooltip,
     ChartTooltipContent,
-    type ChartConfig,
-} from "@/components/ui/chart"
-
-export const description = "A step area chart"
-
-const chartData = [
-    { month: "January", desktop: 186 },
-    { month: "February", desktop: 305 },
-    { month: "March", desktop: 237 },
-    { month: "April", desktop: 73 },
-    { month: "May", desktop: 209 },
-    { month: "June", desktop: 214 },
-]
+} from "@/components/ui/chart";
+import { useStats } from "@/context/stats/stats-context";
 
 const chartConfig = {
-    desktop: {
-        label: "Desktop",
-        color: "var(--chart-1)",
-        icon: Activity,
+    hours: {
+        label: "Hours",
+        color: "var(--primary)",
     },
-} satisfies ChartConfig
+} satisfies ChartConfig;
+
+function formatWeekLabel(weekStartKey: string): string {
+    const [y, m, d] = weekStartKey.split("-").map(Number);
+    const date = new Date(y, m - 1, d);
+    return date.toLocaleDateString(undefined, { month: "short", day: "numeric" });
+}
 
 export function HoursWeekChart() {
+    const { hoursByWeek, hydrated } = useStats();
+
+    const data = hoursByWeek.map((w) => ({
+        label: formatWeekLabel(w.weekStart),
+        hours: Number(w.hours.toFixed(2)),
+    }));
+
     return (
-        <Card>
+        <Card className="flex-1">
             <CardHeader>
-                <CardTitle>Area Chart - Step</CardTitle>
-                <CardDescription>
-                    Showing total visitors for the last 6 months
-                </CardDescription>
+                <CardTitle>Last 6 Weeks</CardTitle>
+                <CardDescription>Hours focused per week</CardDescription>
             </CardHeader>
             <CardContent>
-                <ChartContainer config={chartConfig}>
-                    <AreaChart
-                        accessibilityLayer
-                        data={chartData}
-                        margin={{
-                            left: 12,
-                            right: 12,
-                        }}
-                    >
-                        <CartesianGrid vertical={false} />
-                        <XAxis
-                            dataKey="month"
-                            tickLine={false}
-                            axisLine={false}
-                            tickMargin={8}
-                            tickFormatter={(value) => value.slice(0, 3)}
-                        />
-                        <ChartTooltip
-                            cursor={false}
-                            content={<ChartTooltipContent hideLabel />}
-                        />
-                        <Area
-                            dataKey="desktop"
-                            type="step"
-                            fill="var(--color-desktop)"
-                            fillOpacity={0.4}
-                            stroke="var(--color-desktop)"
-                        />
-                    </AreaChart>
-                </ChartContainer>
+                {hydrated ? (
+                    <ChartContainer config={chartConfig} className="h-[200px] w-full">
+                        <BarChart data={data}>
+                            <CartesianGrid vertical={false} />
+                            <XAxis
+                                dataKey="label"
+                                tickLine={false}
+                                axisLine={false}
+                                tickMargin={8}
+                            />
+                            <ChartTooltip
+                                cursor={false}
+                                content={<ChartTooltipContent indicator="line" />}
+                            />
+                            <Bar dataKey="hours" fill="var(--color-hours)" radius={4} />
+                        </BarChart>
+                    </ChartContainer>
+                ) : (
+                    <div className="h-[200px] w-full animate-pulse rounded-md bg-muted" />
+                )}
             </CardContent>
-            <CardFooter>
-                <div className="flex w-full items-start gap-2 text-sm">
-                    <div className="grid gap-2">
-                        <div className="flex items-center gap-2 leading-none font-medium">
-                            Trending up by 5.2% this month <TrendingUp className="h-4 w-4" />
-                        </div>
-                        <div className="flex items-center gap-2 leading-none text-muted-foreground">
-                            January - June 2024
-                        </div>
-                    </div>
-                </div>
-            </CardFooter>
         </Card>
-    )
+    );
 }

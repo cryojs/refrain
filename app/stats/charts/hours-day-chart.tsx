@@ -1,83 +1,70 @@
-"use client"
+"use client";
 
-import { TrendingUp } from "lucide-react"
-import { Bar, BarChart, XAxis, YAxis } from "recharts"
-
+import { Bar, BarChart, CartesianGrid, XAxis } from "recharts";
 import {
     Card,
     CardContent,
     CardDescription,
-    CardFooter,
     CardHeader,
     CardTitle,
-} from "@/components/ui/card"
+} from "@/components/ui/card";
 import {
+    type ChartConfig,
     ChartContainer,
     ChartTooltip,
     ChartTooltipContent,
-    type ChartConfig,
-} from "@/components/ui/chart"
-
-export const description = "A horizontal bar chart"
-
-const chartData = [
-    { month: "January", desktop: 186 },
-    { month: "February", desktop: 305 },
-    { month: "March", desktop: 237 },
-    { month: "April", desktop: 73 },
-    { month: "May", desktop: 209 },
-    { month: "June", desktop: 214 },
-]
+} from "@/components/ui/chart";
+import { useStats } from "@/context/stats/stats-context";
 
 const chartConfig = {
-    desktop: {
-        label: "Desktop",
-        color: "var(--chart-1)",
+    hours: {
+        label: "Hours",
+        color: "var(--primary)",
     },
-} satisfies ChartConfig
+} satisfies ChartConfig;
+
+function formatDayLabel(dateKey: string): string {
+    const [y, m, d] = dateKey.split("-").map(Number);
+    const date = new Date(y, m - 1, d);
+    return date.toLocaleDateString(undefined, { weekday: "short" });
+}
 
 export function HoursDayChart() {
+    const { hoursByDay, hydrated } = useStats();
+
+    const data = hoursByDay.map((d) => ({
+        label: formatDayLabel(d.date),
+        hours: Number(d.hours.toFixed(2)),
+    }));
+
     return (
-        <Card>
+        <Card className="flex-1">
             <CardHeader>
-                <CardTitle>Bar Chart - Horizontal</CardTitle>
-                <CardDescription>January - June 2024</CardDescription>
+                <CardTitle>Last 7 Days</CardTitle>
+                <CardDescription>Hours focused per day</CardDescription>
             </CardHeader>
             <CardContent>
-                <ChartContainer config={chartConfig}>
-                    <BarChart
-                        accessibilityLayer
-                        data={chartData}
-                        layout="vertical"
-                        margin={{
-                            left: -20,
-                        }}
-                    >
-                        <XAxis type="number" dataKey="desktop" hide />
-                        <YAxis
-                            dataKey="month"
-                            type="category"
-                            tickLine={false}
-                            tickMargin={10}
-                            axisLine={false}
-                            tickFormatter={(value) => value.slice(0, 3)}
-                        />
-                        <ChartTooltip
-                            cursor={false}
-                            content={<ChartTooltipContent hideLabel />}
-                        />
-                        <Bar dataKey="desktop" fill="var(--color-desktop)" radius={5} />
-                    </BarChart>
-                </ChartContainer>
+                {hydrated ? (
+                    <ChartContainer config={chartConfig} className="h-[200px] w-full">
+                        <BarChart data={data}>
+                            <CartesianGrid vertical={false} />
+                            <XAxis
+                                dataKey="label"
+                                tickLine={false}
+                                axisLine={false}
+                                tickMargin={8}
+                            />
+                            <ChartTooltip
+                                cursor={false}
+                                content={<ChartTooltipContent indicator="line" />}
+                            />
+                            <Bar dataKey="hours" fill="var(--color-hours)" radius={4} />
+                        </BarChart>
+                    </ChartContainer>
+                ) : (
+                    <div className="h-[200px] w-full animate-pulse rounded-md bg-muted" />
+                )}
             </CardContent>
-            <CardFooter className="flex-col items-start gap-2 text-sm">
-                <div className="flex gap-2 leading-none font-medium">
-                    Trending up by 5.2% this month <TrendingUp className="h-4 w-4" />
-                </div>
-                <div className="leading-none text-muted-foreground">
-                    Showing total visitors for the last 6 months
-                </div>
-            </CardFooter>
         </Card>
-    )
+    );
 }
