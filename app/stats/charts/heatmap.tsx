@@ -1,6 +1,6 @@
 "use client";
 
-import { cloneElement, type SVGAttributes } from "react";
+import { cloneElement, useEffect, useState, type SVGAttributes } from "react";
 import { ActivityCalendar, type ThemeInput } from "react-activity-calendar";
 import { Tooltip as ReactTooltip } from "react-tooltip";
 import {
@@ -59,19 +59,44 @@ function tooltipContent(activity: { date: string; count: number }): string {
     return `${hoursLabel} on ${dateLabel}`;
 }
 
+/** Checks if vw is below Tailwind's md breakpoint (768px) */
+function useIsMobile() {
+    const [isMobile, setIsMobile] = useState(false);
+
+    useEffect(() => {
+        const mql = window.matchMedia("(max-width: 767px)");
+        setIsMobile(mql.matches);
+
+        const listener = (e: MediaQueryListEvent) => setIsMobile(e.matches);
+        mql.addEventListener("change", listener);
+        return () => mql.removeEventListener("change", listener);
+    }, []);
+
+    return isMobile;
+}
+
+function lastNWeeks<T extends { date: string }>(data: T[], weeks: number): T[] {
+    const days = weeks * 7;
+    return data.length > days ? data.slice(-days) : data;
+}
+
 export function ActivityHeatmap() {
     const { yearlyHeatmap, hydrated } = useStats();
+    const isMobile = useIsMobile();
 
     const maxHours = yearlyHeatmap.reduce(
         (max, d) => Math.max(max, d.hours),
         0
     );
 
-    const data = yearlyHeatmap.map((d) => ({
+    const fullData = yearlyHeatmap.map((d) => ({
         date: d.date,
         count: Number(d.hours.toFixed(2)),
         level: levelFromHours(d.hours, maxHours),
     }));
+
+    // Show half a year on mobile, full year otherwise
+    const data = isMobile ? lastNWeeks(fullData, 26) : fullData;
 
     return (
         <Card>
