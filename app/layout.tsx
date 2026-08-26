@@ -23,7 +23,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
     title: "Refrain",
-    description: "When sound meets productivity.",
+    description: "Focus on what matters.",
 };
 
 export default function RootLayout({children}: Readonly<{ children: React.ReactNode }>) {
