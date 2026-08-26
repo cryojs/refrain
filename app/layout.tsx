@@ -7,6 +7,7 @@ import {TimerProvider} from "@/context/timer/timer-context";
 import {ThemeProvider} from "@/components/theme-provider"
 import {SettingsProvider} from "@/context/settings/settings-context"
 import {TasksProvider} from "@/context/tasks/tasks-context";
+import {StatsProvider} from "@/context/stats/stats-context";
 
 const inter = Inter({subsets: ['latin'], variable: '--font-sans'});
 
@@ -34,20 +35,22 @@ export default function RootLayout({children}: Readonly<{ children: React.ReactN
         >
         <body className="min-h-full flex flex-col h-full bg-background" suppressHydrationWarning>
         <SettingsProvider>
-            <ThemeProvider
-                attribute="class"
-                defaultTheme="dark"
-                enableSystem={true}
-            >
+            <StatsProvider>
                 <TimerProvider>
                     <TasksProvider>
-                        <div className={"mx-8 my-4"}>
-                            <Navbar/>
-                        </div>
-                        {children}
+                        <ThemeProvider
+                            attribute="class"
+                            defaultTheme="dark"
+                            enableSystem={true}
+                        >
+                            <div className={"mx-8 my-4"}>
+                                <Navbar/>
+                            </div>
+                            {children}
+                        </ThemeProvider>
                     </TasksProvider>
                 </TimerProvider>
-            </ThemeProvider>
+            </StatsProvider>
         </SettingsProvider>
         </body>
         </html>
