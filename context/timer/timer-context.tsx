@@ -3,6 +3,7 @@
 import React, {createContext, useContext, useEffect, useMemo, useReducer, useRef} from "react"
 import {DEFAULT_PLAN, phaseSeconds, TimerPhase, TimerPlan} from "./types"
 import { arrayMove } from "@dnd-kit/sortable"
+import { useStats } from "@/context/stats/stats-context"
 
 const STORAGE_KEY = "refrain-timer-state"
 
@@ -18,6 +19,8 @@ interface TimerState {
     cycleCount: number
     phaseJustEnded: boolean
     lastEndedPhase: TimerPhase | null
+    /** Minutes of a study phase that just finished (not skipped), null when nothing to log */
+    lastCompletedFocusMinutes: number | null
 }
 
 function makeId() {
@@ -41,6 +44,7 @@ function initialState(): TimerState {
         cycleCount: 0,
         phaseJustEnded: false,
         lastEndedPhase: null,
+        lastCompletedFocusMinutes: null,
     }
 }
 
@@ -87,6 +91,7 @@ type Action =
     | { type: "SKIP" }
     | { type: "TICK" }
     | { type: "HYDRATE"; state: TimerState }
+    | { type: "ACK_FOCUS_LOGGED" }
 
 function activePlanOf(state: TimerState): TimerPlan | null {
     return state.plans.find((p) => p.id === state.activePlanId) ?? null
@@ -223,6 +228,10 @@ function reducer(state: TimerState, action: Action): TimerState {
 
             const plan = activePlanOf(state)
             if (!plan) return {...state, isRunning: false, phaseEndAt: null}
+
+            // Only a naturally-finished study phase counts as focused time
+            const completedFocusMinutes = state.phase === "study" ? phaseSeconds(plan, "study") / 60 : null
+
             return {
                 ...state,
                 ...advancePhase(state, plan),
@@ -230,12 +239,14 @@ function reducer(state: TimerState, action: Action): TimerState {
                 phaseEndAt: null,
                 phaseJustEnded: true,
                 lastEndedPhase: state.phase,
+                lastCompletedFocusMinutes: completedFocusMinutes,
             }
         }
 
         case "SKIP": {
             const plan = activePlanOf(state)
             if (!plan) return state
+            // Skipped phases are not logged as focused time
             return {
                 ...state,
                 ...advancePhase(state, plan),
@@ -246,6 +257,9 @@ function reducer(state: TimerState, action: Action): TimerState {
                 lastEndedPhase: state.phase,
             }
         }
+
+        case "ACK_FOCUS_LOGGED":
+            return {...state, lastCompletedFocusMinutes: null}
 
         default:
             return state
@@ -271,6 +285,7 @@ const TimerContext = createContext<TimerContextValue | null>(null)
 export function TimerProvider({children}: { children: React.ReactNode }) {
     const [state, dispatch] = useReducer(reducer, undefined, initialState)
     const hydrated = useRef(false)
+    const { addSession } = useStats()
 
     useEffect(() => {
         if (hydrated.current) return
@@ -285,6 +300,7 @@ export function TimerProvider({children}: { children: React.ReactNode }) {
                         ...saved,
                         isRunning: false,
                         phaseJustEnded: false,
+                        lastCompletedFocusMinutes: null,
                     },
                 })
             }
@@ -306,6 +322,12 @@ export function TimerProvider({children}: { children: React.ReactNode }) {
         const id = setInterval(() => dispatch({type: "TICK"}), 250)
         return () => clearInterval(id)
     }, [state.isRunning])
+
+    useEffect(() => {
+        if (state.lastCompletedFocusMinutes == null) return
+        addSession(state.lastCompletedFocusMinutes)
+        dispatch({type: "ACK_FOCUS_LOGGED"})
+    }, [state.lastCompletedFocusMinutes, addSession])
 
     const value = useMemo<TimerContextValue>(
         () => ({
