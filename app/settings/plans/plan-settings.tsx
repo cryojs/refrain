@@ -50,7 +50,7 @@ export function PlanSettings({form, setForm, save, editingId, cancel}: PlanSetti
                     />
                 </Field>
                 <Field>
-                    <FieldLabel>Short breaks until long</FieldLabel>
+                    <FieldLabel>Long break every</FieldLabel>
                     <Input
                         type="text"
                         inputMode="numeric"
