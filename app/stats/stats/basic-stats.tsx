@@ -25,7 +25,7 @@ interface StatRowProps {
 
 function StatRow({label, today, week, month, year}: StatRowProps) {
     return (
-        <div className="flex flex-col gap-8 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-2 md:gap-8 sm:flex-row sm:items-center sm:justify-between">
             <span className="text-sm text-muted-foreground">{label}</span>
             <div className="flex gap-6 text-sm">
                 {today !== undefined && (

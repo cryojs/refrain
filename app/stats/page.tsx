@@ -6,7 +6,7 @@ import {RecordStats} from "@/app/stats/stats/record-stats";
 
 export default function Home() {
     return (
-        <div className={"mx-auto flex w-3xl flex-col gap-6 p-6"}>
+        <div className={"mx-auto flex w-full md:w-3xl flex-col gap-6 p-6"}>
             <BasicStats />
             <div className="flex flex-row gap-6">
                 <HoursDayChart />
