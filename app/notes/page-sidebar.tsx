@@ -3,30 +3,31 @@
 import React, {useState} from "react"
 import {useNotes} from "@/contexts/notes/notes-context"
 import {Button} from "@/components/ui/button"
-import {Input} from "@/components/ui/input"
 import {ScrollArea} from "@/components/ui/scroll-area"
-import {
-    DropdownMenu,
-    DropdownMenuContent,
-    DropdownMenuItem,
-    DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
-import {
-    FileText as FileIcon,
-    EllipsisVertical as OptionsIcon,
-    Pencil as RenameIcon,
-    Plus as AddIcon,
-    Trash2 as DeleteIcon
-} from "lucide-react"
-import {cn} from "@/lib/utils"
+import {Plus as AddIcon} from "lucide-react"
 import {DeletePageDialog} from "./delete-page-dialog"
-import {Card} from "@/components/ui/card";
+import {SortablePageItem} from "./sortable-page-item"
+import {
+    closestCenter,
+    DndContext,
+    DragEndEvent,
+    PointerSensor,
+    useSensor,
+    useSensors,
+} from "@dnd-kit/core"
+import {SortableContext, verticalListSortingStrategy} from "@dnd-kit/sortable"
 
 export function PageSidebar() {
-    const {pages, activePageId, addPage, setActivePage, editPageTitle, deletePage} = useNotes()
+    const {pages, activePageId, addPage, setActivePage, editPageTitle, deletePage, movePage} = useNotes()
     const [renamingId, setRenamingId] = useState<string | null>(null)
     const [draftTitle, setDraftTitle] = useState("")
     const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null)
+
+    const sensors = useSensors(
+        useSensor(PointerSensor, {
+            activationConstraint: {distance: 4},
+        })
+    )
 
     const startRename = (id: string, currentTitle: string) => {
         setRenamingId(id)
@@ -37,6 +38,17 @@ export function PageSidebar() {
         const trimmed = draftTitle.trim()
         editPageTitle(id, trimmed || "Untitled")
         setRenamingId(null)
+    }
+
+    function handleDragEnd(event: DragEndEvent) {
+        const {active, over} = event
+        if (!over || active.id === over.id) return
+
+        const fromIndex = pages.findIndex((p) => p.id === active.id)
+        const toIndex = pages.findIndex((p) => p.id === over.id)
+        if (fromIndex === -1 || toIndex === -1) return
+
+        movePage(fromIndex, toIndex)
     }
 
     const pendingDeletePage = pages.find((p) => p.id === pendingDeleteId) ?? null
@@ -62,64 +74,30 @@ export function PageSidebar() {
                             No pages yet. Create one to get started.
                         </p>
                     )}
-                    {pages.map((page) => (
-                        <Card
-                            key={page.id}
-                            className={cn(
-                                "flex flex-row items-center gap-1 pl-3 pr-1 py-1.5 text-sm cursor-pointer bg-transparent",
-                                page.id === activePageId
-                                    ? "bg-accent text-accent-foreground"
-                                    : "hover:bg-accent/50"
-                            )}
-                            onClick={() => setActivePage(page.id)}
-                        >
-                            <FileIcon className="h-3.5 w-3.5 shrink-0 text-muted-foreground"/>
-                            {renamingId === page.id ? (
-                                <Input
-                                    autoFocus
-                                    value={draftTitle}
-                                    onChange={(e) => setDraftTitle(e.target.value)}
-                                    onClick={(e) => e.stopPropagation()}
-                                    onBlur={() => commitRename(page.id)}
-                                    onKeyDown={(e) => {
-                                        if (e.key === "Enter") commitRename(page.id)
-                                        if (e.key === "Escape") setRenamingId(null)
-                                    }}
-                                    className="h-6 px-1 py-0 text-sm"
+                    <DndContext
+                        id="pages-list-dnd-context"
+                        sensors={sensors}
+                        collisionDetection={closestCenter}
+                        onDragEnd={handleDragEnd}
+                    >
+                        <SortableContext items={pages.map((p) => p.id)} strategy={verticalListSortingStrategy}>
+                            {pages.map((page) => (
+                                <SortablePageItem
+                                    key={page.id}
+                                    page={page}
+                                    isActive={page.id === activePageId}
+                                    isRenaming={renamingId === page.id}
+                                    draftTitle={draftTitle}
+                                    setDraftTitle={setDraftTitle}
+                                    onSelect={setActivePage}
+                                    onStartRename={startRename}
+                                    onCommitRename={commitRename}
+                                    onCancelRename={() => setRenamingId(null)}
+                                    onRequestDelete={setPendingDeleteId}
                                 />
-                            ) : (
-                                <span className="flex-1 truncate">{page.title}</span>
-                            )}
-                            <DropdownMenu>
-                                <DropdownMenuTrigger
-                                    render={
-                                        <Button
-                                            size="icon"
-                                            variant="ghost"
-                                            className="h-6 w-6 opacity-50 group-hover:opacity-100"
-                                        />
-                                    }
-                                    onClick={(e) => e.stopPropagation()}
-                                    aria-label="Page options"
-                                >
-                                    <OptionsIcon className="h-3.5 w-3.5"/>
-                                </DropdownMenuTrigger>
-                                <DropdownMenuContent align="end" onClick={(e) => e.stopPropagation()}>
-                                    <DropdownMenuItem onClick={() => startRename(page.id, page.title)}>
-                                        <RenameIcon className="mr-2 h-3.5 w-3.5"/>
-                                        Rename
-                                    </DropdownMenuItem>
-                                    <DropdownMenuItem
-                                        className="text-destructive focus:text-destructive"
-                                        onClick={() => setPendingDeleteId(page.id)}
-                                    >
-                                        <DeleteIcon className="mr-2 h-3.5 w-3.5"/>
-                                        Delete
-                                    </DropdownMenuItem>
-                                </DropdownMenuContent>
-                            </DropdownMenu>
-                        </Card>
-                    ))}
+                            ))}
+                        </SortableContext>
+                    </DndContext>
                 </div>
             </ScrollArea>
 
