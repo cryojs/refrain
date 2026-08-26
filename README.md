@@ -1,6 +1,6 @@
 ## Refrain
 
-A pomodoro timer with an integrated to-do list, quick notes, and habit statistics.
+A pomodoro timer with an integrated to-do list, quick notes, and studying statistics.
 
 > [!NOTE]
-> Work in progress...
+> The app is finished! The README is still in progress...
