@@ -190,10 +190,10 @@ export function StatsProvider({ children }: { children: ReactNode }) {
 
         let currentStreak = 0;
         {
-            const cursorStart = studiedDates.has(todayKey)
+            let cursor = studiedDates.has(todayKey)
                 ? startOfDay(now)
                 : addDays(startOfDay(now), -1);
-            let cursor = cursorStart;
+
             while (studiedDates.has(toDateKey(cursor))) {
                 currentStreak += 1;
                 cursor = addDays(cursor, -1);

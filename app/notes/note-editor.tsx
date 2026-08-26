@@ -15,6 +15,7 @@ export function NoteEditor() {
     const [titleDraft, setTitleDraft] = useState(activePage?.title ?? "")
 
     useEffect(() => {
+        // eslint-disable-next-line react-hooks/set-state-in-effect
         setTitleDraft(activePage?.title ?? "")
     }, [activePage?.id, activePage?.title])
 

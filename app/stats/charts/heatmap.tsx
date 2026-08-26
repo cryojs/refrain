@@ -65,6 +65,7 @@ function useIsMobile() {
 
     useEffect(() => {
         const mql = window.matchMedia("(max-width: 767px)");
+        // eslint-disable-next-line react-hooks/set-state-in-effect
         setIsMobile(mql.matches);
 
         const listener = (e: MediaQueryListEvent) => setIsMobile(e.matches);

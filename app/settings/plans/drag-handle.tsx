@@ -1,8 +1,9 @@
 import { GripVertical as GripIcon } from "lucide-react"
+import {SyntheticListenerMap} from "@dnd-kit/core/dist/hooks/utilities";
 
 type DragHandleProps = {
     attributes: React.HTMLAttributes<HTMLButtonElement>
-    listeners: Record<string, Function> | undefined
+    listeners: SyntheticListenerMap | undefined
 }
 
 export function DragHandle({ attributes, listeners }: DragHandleProps) {
