@@ -1,7 +1,7 @@
 <div align="center">
 
 # Refrain
-#### A quiet, customizable Pomodoro companion for focused work, with all the features you would need for a productive work session.
+#### A quiet, customizable Pomodoro companion for focused work, with all the features you would need for a productive session.
 
 <br />
 
