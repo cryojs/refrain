@@ -97,6 +97,22 @@ function activePlanOf(state: TimerState): TimerPlan | null {
     return state.plans.find((p) => p.id === state.activePlanId) ?? null
 }
 
+function isCountdownOnlyChange(previous: TimerState, current: TimerState) {
+    return previous.isRunning &&
+        current.isRunning &&
+        previous.plans === current.plans &&
+        previous.activePlanId === current.activePlanId &&
+        previous.phase === current.phase &&
+        previous.phaseEndAt === current.phaseEndAt &&
+        previous.pausedRemainingMs === current.pausedRemainingMs &&
+        previous.completedShortBreaks === current.completedShortBreaks &&
+        previous.cycleCount === current.cycleCount &&
+        previous.phaseJustEnded === current.phaseJustEnded &&
+        previous.lastEndedPhase === current.lastEndedPhase &&
+        previous.lastCompletedFocusMinutes === current.lastCompletedFocusMinutes &&
+        previous.secondsLeft !== current.secondsLeft
+}
+
 function reducer(state: TimerState, action: Action): TimerState {
     switch (action.type) {
         case "HYDRATE":
@@ -223,7 +239,9 @@ function reducer(state: TimerState, action: Action): TimerState {
             const remainingMs = state.phaseEndAt - Date.now()
 
             if (remainingMs > 0) {
-                return {...state, secondsLeft: Math.floor(remainingMs / 1000)}
+                const secondsLeft = Math.floor(remainingMs / 1000)
+                if (secondsLeft === state.secondsLeft) return state
+                return {...state, secondsLeft}
             }
 
             const plan = activePlanOf(state)
@@ -285,6 +303,7 @@ const TimerContext = createContext<TimerContextValue | null>(null)
 export function TimerProvider({children}: { children: React.ReactNode }) {
     const [state, dispatch] = useReducer(reducer, undefined, initialState)
     const hydrated = useRef(false)
+    const lastPersistedState = useRef<TimerState | null>(null)
     const { addSession } = useStats()
 
     useEffect(() => {
@@ -310,6 +329,11 @@ export function TimerProvider({children}: { children: React.ReactNode }) {
     }, [])
 
     useEffect(() => {
+        if (lastPersistedState.current && isCountdownOnlyChange(lastPersistedState.current, state)) {
+            return
+        }
+
+        lastPersistedState.current = state
         try {
             window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state))
         } catch {
@@ -318,10 +342,30 @@ export function TimerProvider({children}: { children: React.ReactNode }) {
     }, [state])
 
     useEffect(() => {
-        if (!state.isRunning) return
-        const id = setInterval(() => dispatch({type: "TICK"}), 250)
-        return () => clearInterval(id)
-    }, [state.isRunning])
+        if (!state.isRunning || state.phaseEndAt === null) return
+
+        const phaseEndAt = state.phaseEndAt
+        let timeoutId: number | null = null
+        let cancelled = false
+
+        const scheduleNextTick = () => {
+            if (cancelled) return
+
+            const remainingMs = Math.max(0, phaseEndAt - Date.now())
+            timeoutId = window.setTimeout(() => {
+                if (cancelled) return
+                dispatch({type: "TICK"})
+                scheduleNextTick()
+            }, Math.min(1000, remainingMs))
+        }
+
+        scheduleNextTick()
+
+        return () => {
+            cancelled = true
+            if (timeoutId !== null) window.clearTimeout(timeoutId)
+        }
+    }, [state.isRunning, state.phaseEndAt])
 
     useEffect(() => {
         if (state.lastCompletedFocusMinutes == null) return
