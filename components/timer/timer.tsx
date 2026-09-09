@@ -62,7 +62,10 @@ function timerVisuals(displaySeconds: number, totalSeconds: number) {
     const knob = polarToCartesian(center, center, progressRadius, knobAngle)
 
     return {
-        barOffset: circumference * (1 - visibleFraction),
+        // SVG circles draw their stroke clockwise, while the knob follows the
+        // timer's counterclockwise polar sweep. Use the trailing dash segment
+        // so the bar shrinks toward the same point as the knob.
+        barOffset: -circumference * (1 - visibleFraction),
         barOpacity,
         knob,
     }
